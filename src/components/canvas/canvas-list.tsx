@@ -14,6 +14,7 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { Search } from "@/components/ui/search";
 import { Modal } from "@/components/ui/modal";
@@ -87,12 +88,13 @@ function CanvasPreview({ document }: { document: CanvasSummary }) {
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- canvas list preview
-    <img
+    <Image
       src={document.previewUrl}
       alt=""
-      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-      draggable={false}
+      // The card itself is a button: no nested retry control inside it.
+      retryable={false}
+      className="h-full w-full"
+      imageClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
     />
   );
 }
@@ -406,7 +408,7 @@ export function CanvasList() {
             </Button>
           </Empty>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
             {documents.length === 0 ? (
               search ? (
                 <div

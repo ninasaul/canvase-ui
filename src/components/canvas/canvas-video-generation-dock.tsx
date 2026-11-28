@@ -7,6 +7,11 @@ import { PLAYGROUND_COMPOSER_TOOLBAR_LEADING_CLASS } from "@/components/playgrou
 import { PlaygroundVideoComposer } from "@/components/playground/playground-video-composer";
 import { PlaygroundVideoSettings } from "@/components/playground/playground-video-settings";
 import { CanvasGenerationCost } from "./canvas-generation-cost";
+import {
+  CanvasGenerationEditorModal,
+  CanvasGenerationExpandButton,
+} from "./canvas-generation-editor";
+import { useCanvasRunStatus } from "@/lib/canvas/canvas-run-status-store";
 import { useCanvasUpstreamPrompt } from "@/lib/canvas/use-canvas-upstream-prompt";
 import { useCanvasUpstreamImages } from "@/lib/canvas/use-canvas-upstream-images";
 import { useCanvasStore } from "@/lib/canvas/canvas-store";
@@ -72,6 +77,11 @@ export function CanvasVideoGenerationDock({
   const setNodeSize = useCanvasStore((state) => state.setNodeSize);
 
   const data = node?.data;
+  const runStatus = useCanvasRunStatus(nodeId);
+  const effectiveStatus = runStatus?.status ?? data?.status;
+  const generating =
+    effectiveStatus === "running" || effectiveStatus === "queued";
+  const [editorOpen, setEditorOpen] = useState(false);
   const storedReferences = (data?.references as CanvasMediaReference[] | undefined) ?? [];
   const [model, setModel] = useState(data?.model ?? "");
   const upstreamPrompt = useCanvasUpstreamPrompt(nodeId);
@@ -235,7 +245,7 @@ export function CanvasVideoGenerationDock({
   }, [data?.model, data?.vendor, effectiveModel, selectedModel?.vendor, nodeId]);
 
   const modelControl = (
-    <div className="min-w-0 max-w-[10rem]">
+    <div className="w-40 min-w-0 shrink-0 sm:w-52">
       {videoModels.length > 0 ? (
         <PlaygroundModelSelect
           id={`${nodeId}-model`}
@@ -281,6 +291,7 @@ export function CanvasVideoGenerationDock({
       referenceMode={safeParams.referenceMode}
       profile={profile}
       disabled={!effectiveModel}
+      loading={generating}
       toolbarLeading={toolbarLeading}
       footerTrailing={
         <CanvasGenerationCost
@@ -322,15 +333,45 @@ export function CanvasVideoGenerationDock({
     />
   );
 
+  const editorModal = (
+    <CanvasGenerationEditorModal
+      open={editorOpen}
+      onClose={() => setEditorOpen(false)}
+    >
+      {composer}
+    </CanvasGenerationEditorModal>
+  );
+
   if (embedded) {
-    return composer;
+    return (
+      <div className="relative">
+        {editorOpen ? null : (
+          <>
+            <CanvasGenerationExpandButton onClick={() => setEditorOpen(true)} />
+            {composer}
+          </>
+        )}
+        {editorModal}
+      </div>
+    );
   }
 
   return (
-    <div className="canvas-bottom-dock relative z-10 w-full shrink-0 bg-transparent pb-2 pt-1">
-      <div className="mx-auto max-h-[46vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-zinc-400/60 bg-white px-4 py-2 dark:border-zinc-600 dark:bg-zinc-950">
-        {composer}
+    <>
+      <div className="canvas-bottom-dock relative z-10 w-full shrink-0 bg-transparent pb-2 pt-1">
+        <div className="relative mx-auto max-h-[46vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-zinc-400/60 bg-white px-4 py-2 dark:border-zinc-600 dark:bg-zinc-950">
+          {editorOpen ? null : (
+            <>
+              <CanvasGenerationExpandButton
+                className="absolute right-2 top-2 z-20"
+                onClick={() => setEditorOpen(true)}
+              />
+              {composer}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+      {editorModal}
+    </>
   );
 }

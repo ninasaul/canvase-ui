@@ -6,6 +6,8 @@ export const enCommonRoots = {
   save: "Save",
   copyFailed: "Copy failed",
   requestFailed: "Request failed",
+  imageLoadFailed: "Image failed to load",
+  imageRetry: "Reload",
   dateTimePicker: {
     select: "Select date & time",
     selectRange: "Select range",

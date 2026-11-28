@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import { Modal } from "@/components/ui/modal";
 import { getNodeById } from "@/lib/canvas/canvas-node-index";
 import { useCanvasNode } from "@/lib/canvas/canvas-selectors";
@@ -169,11 +170,12 @@ export function CanvasNodeInfoModal({
                       playsInline
                     />
                   ) : (
-                    // eslint-disable-next-line @next/next/no-img-element -- canvas media preview
-                    <img
+                    <Image
                       src={entry.url}
                       alt=""
-                      className="h-full w-full object-cover"
+                      compact
+                      retryable={false}
+                      className="h-full w-full"
                       loading="lazy"
                       decoding="async"
                     />

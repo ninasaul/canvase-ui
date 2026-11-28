@@ -1,4 +1,4 @@
-import type { Node, NodePositionChange, XYPosition } from "@xyflow/react";
+import type { Node, PositionChange, XYPosition } from "@xyflow/react";
 
 export type CanvasHelperLines = {
   horizontal?: number;
@@ -57,7 +57,7 @@ function boundsForPosition(node: Node, position: XYPosition): NodeBounds {
  * `distance` is in flow units; pass `6 / zoom` for a constant screen distance.
  */
 export function getHelperLines(
-  change: NodePositionChange,
+  change: PositionChange,
   nodes: Node[],
   distance = DEFAULT_DISTANCE,
 ): CanvasHelperLinesResult {

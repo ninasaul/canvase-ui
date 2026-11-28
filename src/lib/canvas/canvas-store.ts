@@ -2,13 +2,11 @@
 
 import {
   addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   type Connection,
   type Edge,
-  type EdgeChange,
+  type EdgeChangeset,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type XYPosition,
 } from "@xyflow/react";
 import {
@@ -37,8 +35,8 @@ export type CanvasStore = {
   nodes: CanvasFlowNode[];
   edges: CanvasFlowEdge[];
   settings: CanvasSettings;
-  onNodesChange: (changes: NodeChange<CanvasFlowNode>[]) => void;
-  onEdgesChange: (changes: EdgeChange<CanvasFlowEdge>[]) => void;
+  onNodesChange: (changes: NodeChangeset<CanvasFlowNode>) => void;
+  onEdgesChange: (changes: EdgeChangeset<CanvasFlowEdge>) => void;
   onConnect: (connection: Connection) => void;
   /**
    * Add many connections in **one** store write (multi-select fan-out).
@@ -58,6 +56,7 @@ export type CanvasStore = {
     position: XYPosition,
     source?: "library" | "upload",
     thumbnailUrl?: string,
+    label?: string,
   ) => void;
   updateNodeData: (id: string, patch: Partial<CanvasNodeData>) => void;
   /** Apply many node data patches in one `set` (avoids N full-graph rerenders). */
@@ -257,17 +256,17 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
   settings: {},
 
   onNodesChange: (changes) => {
-    if (changes.length === 0) {
+    if (changes.isEmpty()) {
       return;
     }
-    set((state) => ({ nodes: applyNodeChanges(changes, state.nodes) }));
+    set((state) => ({ nodes: changes.applyTo(state.nodes) }));
   },
 
   onEdgesChange: (changes) => {
-    if (changes.length === 0) {
+    if (changes.isEmpty()) {
       return;
     }
-    set((state) => ({ edges: applyEdgeChanges(changes, state.edges) }));
+    set((state) => ({ edges: changes.applyTo(state.edges) }));
   },
 
   connectMany: (connections) => {
@@ -367,6 +366,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     position,
     source = "library",
     thumbnailUrl,
+    label,
   ) => {
     const node = createCanvasNode(type, position);
     node.data = {
@@ -374,6 +374,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       source,
       url,
       urls: [url],
+      ...(label ? { label } : {}),
       ...(thumbnailUrl ? { thumbnailUrl } : {}),
       ...(assetId ? { assetId, assetIds: [assetId] } : {}),
       status: "succeeded",

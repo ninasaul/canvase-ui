@@ -43,6 +43,8 @@ export type ModalProps = {
   onSubmit?: FormEventHandler<HTMLFormElement>;
   titleId?: string;
   closeLabel: string;
+  /** Overrides the default X glyph, e.g. a minimize icon for "restore" dialogs. */
+  closeIcon?: ReactNode;
   /** Extra classes on the panel surface. */
   className?: string;
   /** Extra classes on the scrollable content region. */
@@ -123,6 +125,7 @@ function ModalHeader(params: {
   headerExtra?: ReactNode;
   headerExtraLayout: "below" | "inline";
   closeLabel: string;
+  closeIcon?: ReactNode;
   onClose: () => void;
   showCloseButton: boolean;
   framed: boolean;
@@ -140,7 +143,7 @@ function ModalHeader(params: {
       className={`${CLOSE_BUTTON_CLASS} sm:order-last`}
       aria-label={params.closeLabel}
     >
-      <Icon icon={X} size={16} />
+      {params.closeIcon ?? <Icon icon={X} size={16} />}
     </button>
   ) : null;
 
@@ -202,6 +205,7 @@ export function Modal({
   onSubmit,
   titleId: titleIdProp,
   closeLabel,
+  closeIcon,
   className = "",
   contentClassName = "",
   contentScrollable = true,
@@ -326,6 +330,7 @@ export function Modal({
           headerExtra={headerExtra}
           headerExtraLayout={headerExtraLayout}
           closeLabel={closeLabel}
+          closeIcon={closeIcon}
           onClose={onClose}
           showCloseButton={showCloseButton}
           framed={framed}
@@ -345,7 +350,7 @@ export function Modal({
                 className={CLOSE_BUTTON_CLASS}
                 aria-label={closeLabel}
               >
-                <Icon icon={X} size={16} />
+                {closeIcon ?? <Icon icon={X} size={16} />}
               </button>
             </div>
           ) : null}

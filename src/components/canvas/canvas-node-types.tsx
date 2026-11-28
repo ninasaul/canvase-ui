@@ -5,7 +5,6 @@ import { memo, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  ImageBroken,
   ImageSquare,
   Plus,
   VideoCamera,
@@ -19,6 +18,7 @@ import {
 import { useCanvasActions } from "@/components/canvas/canvas-actions";
 import { Loading } from "@/components/ui/loading";
 import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import {
   useCanvasIsUploading,
   useCanvasNode,
@@ -470,33 +470,17 @@ function MediaPreview({
   preload?: "none" | "metadata" | "auto";
   onAspectRatio?: (ratio: number) => void;
 }) {
-  const [src, setSrc] = useState(url);
-  const [broken, setBroken] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    setSrc(url);
-    setBroken(false);
-  }, [url]);
-
   if (type === "image") {
-    if (!src) {
+    if (!url) {
       return null;
     }
-    if (broken) {
-      return <BrokenMedia onRetry={() => {
-        setBroken(false);
-        setAttempt((value) => value + 1);
-      }} />;
-    }
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- canvas media preview
-      <img
-        key={`${src}-${attempt}`}
-        src={attempt > 0 ? `${src}${src.includes("?") ? "&" : "?"}retry=${attempt}` : src}
+      <Image
+        src={url}
+        fallbackSrc={fallbackUrl}
         alt=""
-        className="h-full w-full object-cover"
-        draggable={false}
+        className="h-full w-full"
+        errorLabel={messages.canvas.mediaBroken}
         loading="lazy"
         decoding="async"
         onLoad={(event) => {
@@ -504,14 +488,6 @@ function MediaPreview({
           if (image.naturalWidth > 0 && image.naturalHeight > 0) {
             onAspectRatio?.(image.naturalWidth / image.naturalHeight);
           }
-        }}
-        onError={() => {
-          // A stale thumbnail should not hide a working asset behind it.
-          if (fallbackUrl && src !== fallbackUrl) {
-            setSrc(fallbackUrl);
-            return;
-          }
-          setBroken(true);
         }}
       />
     );
@@ -527,31 +503,6 @@ function MediaPreview({
   );
 }
 
-/** Shown when a node's asset URL no longer resolves. */
-function BrokenMedia({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 bg-zinc-50 px-2 text-center dark:bg-zinc-900">
-      <Icon
-        icon={ImageBroken}
-        size={18}
-        className="text-amber-500/90 dark:text-amber-400/90"
-      />
-      <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
-        {messages.canvas.mediaBroken}
-      </span>
-      <button
-        type="button"
-        className="nodrag rounded-md border border-zinc-200 px-1.5 py-0.5 text-[10px] text-zinc-500 transition-colors hover:bg-white hover:text-zinc-700 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-        onClick={(event) => {
-          event.stopPropagation();
-          onRetry();
-        }}
-      >
-        {messages.canvas.mediaRetry}
-      </button>
-    </div>
-  );
-}
 
 function nodePropsEqual(
   previous: NodeProps<CanvasFlowNode>,

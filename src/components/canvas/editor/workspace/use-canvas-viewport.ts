@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useStore } from "@xyflow/react";
+import { useViewportStore } from "@xyflow/react";
 
 import { useCanvasStore } from "@/lib/canvas/canvas-store";
 import { useCanvasViewportPerfStore } from "@/lib/canvas/canvas-viewport-perf-store";
@@ -13,8 +13,8 @@ import { useCanvasViewportPerfStore } from "@/lib/canvas/canvas-viewport-perf-st
  * classes in the graph surface, so nothing re-renders while the viewport moves.
  */
 export function useCanvasViewport() {
-  const flowWidth = useStore((state) => state.width);
-  const flowHeight = useStore((state) => state.height);
+  const flowWidth = useViewportStore((state) => state.width);
+  const flowHeight = useViewportStore((state) => state.height);
   // The raw zoom lives in a ref: a zoom gesture fires on every tick, and
   // storing it as state re-rendered the editor per tick.
   const zoomRef = useRef(1);

@@ -3,7 +3,8 @@
 import {
   ArrowUp,
   At,
-  Image,
+  CircleNotch,
+  Image as ImageIcon,
   Images,
   MusicNote,
   Plus,
@@ -44,6 +45,7 @@ import {
 } from "@/components/playground/prompt-mention-editor";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import { Popover } from "@/components/ui/popover";
 import { toast } from "@/components/ui/toast";
 import {
@@ -111,8 +113,13 @@ type PlaygroundPromptComposerProps = {
 function MentionPreview({ item }: { item: PlaygroundMediaReference }) {
   if (item.mediaType === "image") {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- local blob / HTTPS preview
-      <img src={item.previewUrl} alt="" className="h-8 w-8 rounded object-cover" />
+      <Image
+        src={item.previewUrl}
+        alt=""
+        compact
+        retryable={false}
+        className="h-8 w-8 rounded"
+      />
     );
   }
   if (item.mediaType === "video") {
@@ -132,8 +139,13 @@ function MentionPreview({ item }: { item: PlaygroundMediaReference }) {
 function ReferencePreview({ item }: { item: PlaygroundMediaReference }) {
   if (item.mediaType === "image") {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- local blob / HTTPS preview
-      <img src={item.previewUrl} alt="" className="h-full w-full object-cover" />
+      <Image
+        src={item.previewUrl}
+        alt=""
+        compact
+        retryable={false}
+        className="h-full w-full"
+      />
     );
   }
 
@@ -247,7 +259,7 @@ function ReferenceEmptySlot({
       onClick={onClick}
       className={`flex ${REFERENCE_CARD_SIZE_CLASS} flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border border-dashed border-zinc-300 bg-zinc-50/80 text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-900/40 dark:hover:border-zinc-500 dark:hover:bg-zinc-900`}
     >
-      <Icon icon={Image} size={18} className="shrink-0 text-zinc-400" />
+      <Icon icon={ImageIcon} size={18} className="shrink-0 text-zinc-400" />
       <span className="w-full truncate px-0.5 text-center text-[10px] leading-tight">
         {label}
       </span>
@@ -1167,7 +1179,7 @@ export function PlaygroundPromptComposer({
                     <Icon
                       icon={
                         option.mediaType === "image"
-                          ? Image
+                          ? ImageIcon
                           : option.mediaType === "video"
                             ? VideoCamera
                             : MusicNote
@@ -1323,9 +1335,16 @@ export function PlaygroundPromptComposer({
                   ? messages.playground.generating
                   : messages.playground.generate
               }
+              title={
+                loading ? messages.playground.generating : undefined
+              }
               onClick={onGenerate}
             >
-              <Icon icon={ArrowUp} size={15} />
+              <Icon
+                icon={loading ? CircleNotch : ArrowUp}
+                size={15}
+                className={loading ? "animate-spin" : undefined}
+              />
             </Button>
           </div>
         </div>

@@ -54,6 +54,8 @@ export type RuntimeMessages = Omit<LocaleCatalog, "canvas"> & {
   save: string;
   copyFailed: string;
   requestFailed: string;
+  imageLoadFailed: string;
+  imageRetry: string;
   dateTimePicker: (typeof zhCommonRoots)["dateTimePicker"];
 };
 

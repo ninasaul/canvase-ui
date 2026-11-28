@@ -77,7 +77,7 @@ async function downloadFromCanvasApi(
 ): Promise<boolean> {
   try {
     const response = await fetch(
-      `${getAdminApiBaseUrl()}/portal/v1/canvases/${canvasId}/nodes/${node.id}/download`,
+      `${getAdminApiBaseUrl()}/api/canvases/${canvasId}/nodes/${node.id}/download`,
       { credentials: "include" },
     );
     if (!response.ok) {

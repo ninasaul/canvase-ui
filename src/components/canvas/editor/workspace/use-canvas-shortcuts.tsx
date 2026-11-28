@@ -5,6 +5,7 @@ import type { ReactFlowInstance } from "@xyflow/react";
 
 import { useCanvasStore } from "@/lib/canvas/canvas-store";
 import { messages } from "@/messages";
+import { CANVAS_FIT_VIEW_PADDING } from "../lib/constants";
 
 type InsertMenuState = {
   left: number;
@@ -228,7 +229,7 @@ export function useCanvasShortcuts(input: {
           return;
         case "f":
           event.preventDefault();
-          void fitView({ padding: 0.2, duration: 250 });
+          void fitView({ padding: CANVAS_FIT_VIEW_PADDING, duration: 250 });
           return;
         case "l":
           event.preventDefault();

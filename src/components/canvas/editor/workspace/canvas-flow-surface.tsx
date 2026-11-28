@@ -2,20 +2,19 @@
 
 import {
   ConnectionLineType,
+  NodeChangeset,
   ReactFlow,
   SelectionMode,
   ViewportPortal,
-  applyNodeChanges,
   useReactFlow,
-  useStoreApi,
+  useReactFlowStoreApi,
   type Connection,
   type Edge,
   type IsValidConnection,
-  type NodeChange,
-  type NodePositionChange,
   type OnConnect,
   type OnNodeDrag,
   type FinalConnectionState,
+  type PositionChange,
   type Viewport,
 } from "@xyflow/react";
 import {
@@ -190,7 +189,7 @@ export type CanvasFlowSurfaceProps = {
  *
  * Two invariants keep a drag gesture cheap (ported from the tu_api graph):
  *
- * 1. The graph renders from a local display buffer. `applyNodeChanges` is
+ * 1. The graph renders from a local display buffer. The node changeset is
  *    applied there on every pointer move and the canvas store is *not* written
  *    until the gesture ends — one store write per drag instead of one per
  *    frame. The store syncs back through `reconcileCanvasDisplayNodes`, which
@@ -237,7 +236,10 @@ function CanvasFlowSurfaceInner({
   const setDragAffectedNodeIds = useCanvasInteractionStore(
     (state) => state.setDragAffectedNodeIds,
   );
-  const storeApi = useStoreApi();
+  // v13 splits the internal store: the viewport (transform, size, panning) is
+  // its own store and nodes/edges/options live in theirs.
+  const { viewportStore } =
+    useReactFlowStoreApi<CanvasFlowNode, CanvasFlowEdge>();
   const { fitView, setCenter, setViewport } = useReactFlow();
 
   const [displayNodes, setDisplayNodes] = useState<CanvasFlowNode[]>(
@@ -283,13 +285,13 @@ function CanvasFlowSurfaceInner({
         element.classList.toggle("canvas-far", far);
       }
     };
-    apply(storeApi.getState().transform[2]);
-    return storeApi.subscribe((state, previous) => {
+    apply(viewportStore.getState().transform[2]);
+    return viewportStore.subscribe((state, previous) => {
       if (state.transform[2] !== previous.transform[2]) {
         apply(state.transform[2]);
       }
     });
-  }, [storeApi]);
+  }, [viewportStore]);
 
   // ---- selection → edge layer -------------------------------------------
   // Edges light up when either endpoint is selected. Publishing a Set once per
@@ -346,7 +348,7 @@ function CanvasFlowSurfaceInner({
     let frames = 0;
     let raf = 0;
     const attempt = () => {
-      const { width, height } = storeApi.getState();
+      const { width, height } = viewportStore.getState();
       const nodes = displayNodesRef.current;
       if (width > 0 && height > 0 && nodes.length > 0) {
         initialFitDoneRef.current = true;
@@ -374,7 +376,7 @@ function CanvasFlowSurfaceInner({
     };
     raf = window.requestAnimationFrame(attempt);
     return () => window.cancelAnimationFrame(raf);
-  }, [fitView, setCenter, storeApi]);
+  }, [fitView, setCenter, viewportStore]);
 
   // ---- connection validity ----------------------------------------------
   const isValidConnection = useCallback(
@@ -676,7 +678,7 @@ function CanvasFlowSurfaceInner({
     (node: CanvasFlowNode) => {
       const current = displayNodesRef.current;
       if (showHelperLinesRef.current) {
-        const change: NodePositionChange = {
+        const change: PositionChange = {
           type: "position",
           id: node.id,
           position: { ...node.position },
@@ -685,7 +687,7 @@ function CanvasFlowSurfaceInner({
         // 6 screen pixels at any zoom: the previous fixed flow-unit threshold
         // grew into a huge snap zone after zooming in, which is why the
         // shaking was worst right after a zoom.
-        const zoom = Math.max(storeApi.getState().transform[2], 0.05);
+        const zoom = Math.max(viewportStore.getState().transform[2], 0.05);
         const result = getHelperLines(change, current, 6 / zoom);
         setHelperLines({
           horizontal: result.horizontal,
@@ -715,7 +717,7 @@ function CanvasFlowSurfaceInner({
       setHelperLines,
       setSnapTargetId,
       snapCandidateFor,
-      storeApi,
+      viewportStore,
     ],
   );
 
@@ -742,12 +744,16 @@ function CanvasFlowSurfaceInner({
 
   // ---- node changes ------------------------------------------------------
   const handleNodesChange = useCallback(
-    (changes: NodeChange<CanvasFlowNode>[]) => {
-      if (changes.length === 0) {
+    (changes: NodeChangeset<CanvasFlowNode>) => {
+      if (changes.isEmpty()) {
         return;
       }
-      // The selection box is synthetic: never let its changes reach the store.
-      const graphChanges = changes.filter((change) =>
+      // v13 hands us a NodeChangeset instead of an array. The selection box is
+      // synthetic, so filter its changes out; only when something was actually
+      // dropped do we pay for rebuilding the changeset (this runs per frame of
+      // a drag gesture).
+      const allChanges = changes.toArray();
+      const graphChanges = allChanges.filter((change) =>
         change.type === "add"
           ? !isSelectionBoundsNodeId(change.item.id)
           : !isSelectionBoundsNodeId(change.id),
@@ -755,9 +761,13 @@ function CanvasFlowSurfaceInner({
       if (graphChanges.length === 0) {
         return;
       }
+      const filtered =
+        graphChanges.length === allChanges.length
+          ? changes
+          : new NodeChangeset(graphChanges);
       if (!draggingRef.current) {
         // Selection / dimensions / removal: the store is the source of truth.
-        storeOnNodesChange(graphChanges);
+        storeOnNodesChange(filtered);
         return;
       }
       // Mid-gesture: only the local buffer moves, and it moves exactly where
@@ -765,7 +775,7 @@ function CanvasFlowSurfaceInner({
       // the node stick to a guide and pop free on the next 1px move — shaking
       // whose strength depended on zoom. Guides are display-only now.
       setDisplayNodes((current) => {
-        const next = applyNodeChanges(graphChanges, current);
+        const next = filtered.applyTo(current);
         displayNodesRef.current = next;
         return next;
       });
@@ -1023,7 +1033,9 @@ function CanvasFlowSurfaceInner({
       snapGrid={[16, 16]}
       minZoom={CANVAS_MIN_ZOOM}
       maxZoom={CANVAS_MAX_ZOOM}
-      colorMode={colorMode}
+      // v13 defaults to the *system* color scheme; the canvas theme follows the
+      // app's resolved theme (which may be a user override), so force it.
+      forceColorMode={colorMode}
       connectionRadius={CANVAS_CONNECTION_SNAP_RADIUS}
       connectionLineType={connectionLineType}
       connectionLineStyle={connectionLineStyle}

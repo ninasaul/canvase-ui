@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowUp, Gear } from "@phosphor-icons/react";
+import { ArrowUp, CircleNotch, Gear } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { PlaygroundModelSelect } from "@/components/playground/playground-model-select";
 import {
   PLAYGROUND_CIRCLE_ACTION_CLASS,
   PLAYGROUND_CIRCLE_ACTION_SIZE,
   PLAYGROUND_COMPOSER_SHELL_PLAIN_CLASS,
-  PLAYGROUND_COMPOSER_TEXTAREA_PAD_CLASS,
   PLAYGROUND_COMPOSER_TOOLBAR_CLASS,
   PLAYGROUND_COMPOSER_TOOLBAR_ICON_CLASS,
   PLAYGROUND_COMPOSER_TOOLBAR_ICON_SIZE,
@@ -22,6 +21,10 @@ import { useCanvasRunStatus } from "@/lib/canvas/canvas-run-status-store";
 import { messages } from "@/messages";
 import { useCanvasActions } from "./canvas-actions";
 import { CanvasGenerationCost } from "./canvas-generation-cost";
+import {
+  CanvasGenerationEditorModal,
+  CanvasGenerationExpandButton,
+} from "./canvas-generation-editor";
 
 export function CanvasTextGenerationDock({
   nodeId,
@@ -39,6 +42,7 @@ export function CanvasTextGenerationDock({
   const [systemOpen, setSystemOpen] = useState(
     Boolean(data?.systemPrompt?.trim()),
   );
+  const [editorOpen, setEditorOpen] = useState(false);
 
   const chatModels = useMemo(
     () => models.filter((item) => item.capability === "chat"),
@@ -96,13 +100,15 @@ export function CanvasTextGenerationDock({
   }
 
   const body = (
-    <div className={PLAYGROUND_COMPOSER_SHELL_PLAIN_CLASS}>
+    <div
+      className={`playground-composer-shell ${PLAYGROUND_COMPOSER_SHELL_PLAIN_CLASS}`}
+    >
       <Textarea
         rows={2}
         variant="plain"
         value={textValue}
         placeholder={messages.canvas.textPlaceholder}
-        className={`min-h-16 w-full resize-none ${PLAYGROUND_COMPOSER_TEXTAREA_PAD_CLASS}`}
+        className="min-h-16 w-full resize-none pb-2 pl-3 pr-10 pt-3"
         onChange={(event) =>
           updateNodeData(nodeId, { text: event.target.value })
         }
@@ -127,7 +133,7 @@ export function CanvasTextGenerationDock({
 
       <div className={PLAYGROUND_COMPOSER_TOOLBAR_CLASS}>
         <div className={PLAYGROUND_COMPOSER_TOOLBAR_LEADING_CLASS}>
-          <div className="w-32 shrink-0">
+          <div className="w-40 shrink-0 sm:w-52">
             {chatModels.length > 0 ? (
               <PlaygroundModelSelect
                 id={`${nodeId}-text-model`}
@@ -186,25 +192,62 @@ export function CanvasTextGenerationDock({
             size={PLAYGROUND_CIRCLE_ACTION_SIZE}
             className={PLAYGROUND_CIRCLE_ACTION_CLASS}
             disabled={!canSend}
-            aria-label={messages.canvas.generateText}
+            aria-label={
+              running ? messages.playground.generating : messages.canvas.generateText
+            }
+            title={running ? messages.playground.generating : undefined}
             onClick={submit}
           >
-            <Icon icon={ArrowUp} size={15} />
+            <Icon
+              icon={running ? CircleNotch : ArrowUp}
+              size={15}
+              className={running ? "animate-spin" : undefined}
+            />
           </Button>
         </div>
       </div>
     </div>
   );
 
+  const editorModal = (
+    <CanvasGenerationEditorModal
+      open={editorOpen}
+      onClose={() => setEditorOpen(false)}
+    >
+      {body}
+    </CanvasGenerationEditorModal>
+  );
+
   if (embedded) {
-    return body;
+    return (
+      <div className="relative">
+        {editorOpen ? null : (
+          <>
+            <CanvasGenerationExpandButton onClick={() => setEditorOpen(true)} />
+            {body}
+          </>
+        )}
+        {editorModal}
+      </div>
+    );
   }
 
   return (
-    <div className="canvas-bottom-dock relative z-10 w-full shrink-0 bg-transparent pb-2 pt-1">
-      <div className="mx-auto max-h-[46vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-zinc-400/60 bg-white px-4 py-2 dark:border-zinc-600 dark:bg-zinc-950">
-        {body}
+    <>
+      <div className="canvas-bottom-dock relative z-10 w-full shrink-0 bg-transparent pb-2 pt-1">
+        <div className="relative mx-auto max-h-[46vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-zinc-400/60 bg-white px-4 py-2 dark:border-zinc-600 dark:bg-zinc-950">
+          {editorOpen ? null : (
+            <>
+              <CanvasGenerationExpandButton
+                className="absolute right-2 top-2 z-20"
+                onClick={() => setEditorOpen(true)}
+              />
+              {body}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+      {editorModal}
+    </>
   );
 }

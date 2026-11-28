@@ -1,6 +1,6 @@
 "use client";
 
-import { useStoreApi } from "@xyflow/react";
+import { useReactFlowStoreApi } from "@xyflow/react";
 import { useEffect, useId, useRef } from "react";
 
 import type { CanvasBackgroundKind } from "@/lib/canvas/canvas-preferences";
@@ -63,7 +63,7 @@ export function CanvasBackgroundLayer({
   size: number;
   color: string;
 }) {
-  const storeApi = useStoreApi();
+  const { viewportStore } = useReactFlowStoreApi();
   const reactId = useId();
   const patternId = `canvas-bg-${reactId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const patternRef = useRef<SVGPatternElement | null>(null);
@@ -75,7 +75,7 @@ export function CanvasBackgroundLayer({
     kind,
     gap,
     size,
-    storeApi.getState().transform,
+    viewportStore.getState().transform,
   );
 
   useEffect(() => {
@@ -124,14 +124,14 @@ export function CanvasBackgroundLayer({
       previous = next;
     };
 
-    apply(storeApi.getState().transform);
-    return storeApi.subscribe((state, previous) => {
+    apply(viewportStore.getState().transform);
+    return viewportStore.subscribe((state, previous) => {
       if (state.transform === previous.transform) {
         return;
       }
       apply(state.transform);
     });
-  }, [gap, kind, size, storeApi]);
+  }, [gap, kind, size, viewportStore]);
 
   return (
     <svg

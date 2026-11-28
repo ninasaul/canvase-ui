@@ -2,7 +2,7 @@
 
 import {
   Check,
-  Image,
+  Image as ImageIcon,
   MusicNote,
   Trash,
   UploadSimple,
@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Icon } from "@/components/ui/icon";
+import { Image as RemoteImage } from "@/components/ui/image";
 import { Modal } from "@/components/ui/modal";
 import { Search } from "@/components/ui/search";
 import { toast } from "@/components/ui/toast";
@@ -61,13 +62,14 @@ function LibraryPreview({
 }) {
   if (item.mediaType === "image") {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- library CDN URLs
-      <img
+      <RemoteImage
         src={item.thumbnailUrl || item.url}
         alt=""
+        compact
+        retryable={false}
+        className="h-full w-full"
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover"
       />
     );
   }
@@ -76,13 +78,14 @@ function LibraryPreview({
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         {item.thumbnailUrl ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- library CDN URLs */}
-            <img
+            <RemoteImage
               src={item.thumbnailUrl}
               alt=""
+              compact
+              retryable={false}
+              className="h-full w-full"
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover"
             />
             <span className="absolute inset-0 flex items-center justify-center bg-black/15">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white">
@@ -627,7 +630,7 @@ export function PlaygroundMediaLibraryPicker({
         >
           {!query.trim() && !storageConfigured ? (
             <>
-              <Empty icon={Image} size="compact">
+              <Empty icon={ImageIcon} size="compact">
                 {messages.canvas.storageNotConfigured}
               </Empty>
               {onConfigureStorage ? (
@@ -642,7 +645,7 @@ export function PlaygroundMediaLibraryPicker({
               ) : null}
             </>
           ) : (
-            <Empty icon={Image} size="compact">
+            <Empty icon={ImageIcon} size="compact">
               {query.trim()
                 ? messages.playground.mediaLibraryNoResults
                 : messages.playground.mediaLibraryEmpty}

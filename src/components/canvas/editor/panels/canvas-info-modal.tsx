@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/form-field";
 import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import { Loading } from "@/components/ui/loading";
 import { Modal } from "@/components/ui/modal";
 import { formatDateTime } from "@/lib/format";
@@ -93,12 +94,11 @@ export function CanvasInfoModal({
             }}
           >
             {thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- canvas thumbnail preview
-              <img
+              <Image
                 src={thumbnailUrl}
                 alt=""
-                className="h-full w-full object-cover"
-                draggable={false}
+                retryable={false}
+                className="h-full w-full"
               />
             ) : (
               <span className="flex h-full flex-col items-center justify-center gap-2 px-4">

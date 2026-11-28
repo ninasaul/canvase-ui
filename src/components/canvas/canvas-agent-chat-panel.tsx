@@ -34,6 +34,7 @@ import {
 import { PlaygroundChatMarkdown } from "@/components/playground/playground-chat-markdown";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import { Loading } from "@/components/ui/loading";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Popover } from "@/components/ui/popover";
@@ -494,8 +495,13 @@ function AttachmentPreview({
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={name || ""} className={className} />
+    <Image
+      src={url}
+      alt={name || ""}
+      compact
+      retryable={false}
+      className={className}
+    />
   );
 }
 

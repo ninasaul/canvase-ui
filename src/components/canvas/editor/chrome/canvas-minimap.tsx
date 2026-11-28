@@ -1,6 +1,6 @@
 "use client";
 
-import { Panel, useReactFlow, useStoreApi } from "@xyflow/react";
+import { Panel, useReactFlow, useReactFlowStoreApi } from "@xyflow/react";
 import { useEffect, useMemo, useRef } from "react";
 
 import { useShallow } from "zustand/react/shallow";
@@ -70,7 +70,7 @@ function measureBounds(nodes: readonly CanvasFlowNode[]): Bounds {
  * writing SVG attributes from a store subscription.
  */
 export function CanvasMinimap() {
-  const storeApi = useStoreApi();
+  const { viewportStore } = useReactFlowStoreApi();
   const { setCenter } = useReactFlow();
   const bounds = useCanvasStore(useShallow((state) => measureBounds(state.nodes)));
   const viewportRef = useRef<SVGRectElement | null>(null);
@@ -107,9 +107,9 @@ export function CanvasMinimap() {
       outline.setAttribute("width", String(Math.max(flowW * view.scale, 2)));
       outline.setAttribute("height", String(Math.max(flowH * view.scale, 2)));
     };
-    const initial = storeApi.getState();
+    const initial = viewportStore.getState();
     apply(initial.transform, initial.width, initial.height);
-    return storeApi.subscribe((state, previous) => {
+    return viewportStore.subscribe((state, previous) => {
       if (
         state.transform === previous.transform &&
         state.width === previous.width &&
@@ -119,7 +119,7 @@ export function CanvasMinimap() {
       }
       apply(state.transform, state.width, state.height);
     });
-  }, [storeApi, view]);
+  }, [viewportStore, view]);
 
   const nodeRects = useMemo(() => {
     const byId = getNodeIndex(bounds.nodes);
@@ -155,7 +155,7 @@ export function CanvasMinimap() {
           setCenter(
             view.toFlowX(event.clientX - rect.left),
             view.toFlowY(event.clientY - rect.top),
-            { zoom: storeApi.getState().transform[2] },
+            { zoom: viewportStore.getState().transform[2] },
           );
         }}
       >

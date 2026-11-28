@@ -438,7 +438,7 @@ export function DropdownMenu({
     size === "compact"
       ? "ui-press flex min-w-0 flex-1 cursor-pointer items-center justify-start gap-1.5 rounded-md px-1 py-1 text-left text-xs text-zinc-600 outline-none transition-[color,background-color,transform] duration-150 ease-out hover:bg-zinc-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
       : size === "pill"
-        ? `ui-press inline-flex max-w-full shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs outline-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${
+        ? `ui-press inline-flex h-8 max-w-full shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-left text-xs outline-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${
             tone === "accent"
               ? "border-sky-200 bg-sky-50 text-sky-700 hover:border-sky-300 hover:bg-sky-100 hover:shadow-sm dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:border-sky-800 dark:hover:bg-sky-950"
               : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"

@@ -27,6 +27,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type DragEvent,
 } from "react";
 import { CanvasActionsContext } from "@/components/canvas/canvas-actions";
 import {
@@ -138,7 +139,10 @@ import { pruneCanvasSettingsModels } from "@/lib/canvas/canvas-settings-prune";
 
 
 
-import { CANVAS_BACKGROUND_PATTERN_COLORS } from "@/components/canvas/editor/lib/constants";
+import {
+  CANVAS_BACKGROUND_PATTERN_COLORS,
+  CANVAS_FIT_VIEW_PADDING,
+} from "@/components/canvas/editor/lib/constants";
 import type { RunConfirmState } from "@/components/canvas/editor/lib/run-plan-view";
 import { nodeTypeLabel } from "@/components/canvas/editor/lib/node-display";
 
@@ -209,6 +213,8 @@ function CanvasEditorInner({
   const toolbarUploadRef = useRef<HTMLInputElement>(null);
   const [toolbarUploading, setToolbarUploading] = useState(false);
   const [toolbarUploadProgress, setToolbarUploadProgress] = useState(0);
+  const [fileDropActive, setFileDropActive] = useState(false);
+  const fileDragDepthRef = useRef(0);
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
   const layoutMenuButtonRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef(canvasDocument.title);
@@ -1013,7 +1019,7 @@ function CanvasEditorInner({
       }
       replace(next, currentEdges);
       window.setTimeout(() => {
-        void fitView({ padding: 0.2, duration: 300 });
+        void fitView({ padding: CANVAS_FIT_VIEW_PADDING, duration: 300 });
       }, 60);
     },
     [fitView, replace],
@@ -1163,7 +1169,10 @@ function CanvasEditorInner({
     }
   }
 
-  async function handleToolbarUpload(files: File[]) {
+  async function handleToolbarUpload(
+    files: File[],
+    dropPoint?: { x: number; y: number },
+  ) {
     if (toolbarUploading || files.length === 0) {
       return;
     }
@@ -1190,10 +1199,12 @@ function CanvasEditorInner({
 
     setToolbarUploading(true);
     setToolbarUploadProgress(0);
-    const center = screenToFlowPosition({
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-    });
+    const center =
+      dropPoint ??
+      screenToFlowPosition({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2,
+      });
     const columns = Math.min(3, valid.length);
     const gapX = 340;
     const gapY = 300;
@@ -1225,6 +1236,8 @@ function CanvasEditorInner({
               y: center.y + Math.floor(index / columns) * gapY,
             },
             "upload",
+            undefined,
+            file.name || kind,
           );
           uploadedCount += 1;
         } catch (caught) {
@@ -1263,6 +1276,62 @@ function CanvasEditorInner({
       setToolbarUploading(false);
       setToolbarUploadProgress(0);
     }
+  }
+
+  function hasFileDrag(event: DragEvent<HTMLElement>): boolean {
+    return Array.from(event.dataTransfer.types).includes("Files");
+  }
+
+  function handleCanvasDragEnter(event: DragEvent<HTMLDivElement>) {
+    if (!hasFileDrag(event)) {
+      return;
+    }
+    event.preventDefault();
+    fileDragDepthRef.current += 1;
+    setFileDropActive(true);
+  }
+
+  function handleCanvasDragOver(event: DragEvent<HTMLDivElement>) {
+    if (!hasFileDrag(event)) {
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    if (!fileDropActive) {
+      setFileDropActive(true);
+    }
+  }
+
+  function handleCanvasDragLeave(event: DragEvent<HTMLDivElement>) {
+    if (!hasFileDrag(event)) {
+      return;
+    }
+    event.preventDefault();
+    fileDragDepthRef.current = Math.max(0, fileDragDepthRef.current - 1);
+    if (fileDragDepthRef.current === 0) {
+      setFileDropActive(false);
+    }
+  }
+
+  function handleCanvasDrop(event: DragEvent<HTMLDivElement>) {
+    if (!hasFileDrag(event)) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    fileDragDepthRef.current = 0;
+    setFileDropActive(false);
+    const files = Array.from(event.dataTransfer.files);
+    if (files.length === 0) {
+      return;
+    }
+    // Drop point becomes the layout anchor: files fan out from where the
+    // pointer released, not from the middle of the viewport.
+    const point = screenToFlowPosition({
+      x: event.clientX,
+      y: event.clientY,
+    });
+    void handleToolbarUpload(files, point);
   }
 
   const toolbarVertical = preferences.toolbarPosition !== "bottom";
@@ -1312,12 +1381,28 @@ function CanvasEditorInner({
         <CanvasActionsContext.Provider value={actions}>
           <div
             ref={canvasSurfaceRef}
+            onDragEnter={handleCanvasDragEnter}
+            onDragOver={handleCanvasDragOver}
+            onDragLeave={handleCanvasDragLeave}
+            onDrop={handleCanvasDrop}
             className={`relative min-h-0 flex-1 ${
               preferences.audioPlayerBorder ? "canvas-audio-bordered" : ""
             } ${selectMode ? "canvas-selecting" : ""} ${
               spacePressed ? "canvas-space-pan" : ""
             }`}
           >
+            {fileDropActive ? (
+              <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-sky-50/55 p-6 backdrop-blur-[1px] dark:bg-sky-950/35">
+                <div className="flex max-w-sm flex-col items-center gap-1 rounded-2xl border border-dashed border-sky-300 bg-white/95 px-8 py-6 text-center shadow-xl dark:border-sky-800 dark:bg-zinc-900/95">
+                  <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">
+                    {messages.canvas.uploadDropTitle}
+                  </p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {messages.canvas.uploadDropHint}
+                  </p>
+                </div>
+              </div>
+            ) : null}
             <CanvasPanningFlag surfaceRef={canvasSurfaceRef} />
             <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-2 pl-1">
               <div className="pointer-events-auto flex min-w-0 items-center gap-0.5">
@@ -1747,7 +1832,9 @@ function CanvasEditorInner({
                 <CanvasBottomDock
                   onZoomIn={() => void zoomIn({ duration: 150 })}
                   onZoomOut={() => void zoomOut({ duration: 150 })}
-                  onFitView={() => void fitView({ padding: 0.2, duration: 250 })}
+                  onFitView={() =>
+                    void fitView({ padding: CANVAS_FIT_VIEW_PADDING, duration: 250 })
+                  }
                   viewportLocked={viewportLocked}
                   onToggleLock={() => setViewportLocked((locked) => !locked)}
                   snapToGrid={preferences.snapToGrid}

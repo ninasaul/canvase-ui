@@ -4,12 +4,14 @@ import {
   Copy,
   DownloadSimple,
   Eye,
+  FaceMask,
   FolderMinus,
   Images,
   Info,
   PencilSimple,
   Play,
   StopCircle,
+  Subtitles,
   Trash,
   UploadSimple,
 } from "@phosphor-icons/react";
@@ -17,9 +19,12 @@ import { useRef, useState } from "react";
 import { PlaygroundMediaLibraryPicker } from "@/components/playground/playground-media-library-picker";
 import { Button } from "@/components/ui/button";
 import { FieldSurface, FormField } from "@/components/form-field";
+import { Image } from "@/components/ui/image";
 import { Modal } from "@/components/ui/modal";
 import { PlaygroundChatMarkdown } from "@/components/playground/playground-chat-markdown";
+import { CanvasFaceBlurModal } from "./canvas-face-blur-modal";
 import { CanvasNodeInfoModal } from "./canvas-node-info";
+import { CanvasSubtitleRemovalModal } from "./canvas-subtitle-removal-modal";
 import { useCanvasActions } from "./canvas-actions";
 import { Icon } from "@/components/ui/icon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -76,6 +81,8 @@ export function CanvasNodeHeaderActions({
   const [viewMode, setViewMode] = useState<"markdown" | "raw">("markdown");
   const [downloading, setDownloading] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [faceBlurOpen, setFaceBlurOpen] = useState(false);
+  const [subtitleRemovalOpen, setSubtitleRemovalOpen] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
 
   async function handleFile(file: File) {
@@ -226,6 +233,42 @@ export function CanvasNodeHeaderActions({
             }}
           >
             <Icon icon={Eye} size={13} />
+          </Button>
+        </Tooltip>
+      ) : null}
+      {node?.type === "video" && node.data.url ? (
+        <Tooltip content={messages.canvas.subtitleTitle}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            disabled={nodeBusy}
+            aria-label={messages.canvas.subtitleTitle}
+            onClick={(event) => {
+              event.stopPropagation();
+              setSubtitleRemovalOpen(true);
+            }}
+          >
+            <Icon icon={Subtitles} size={13} />
+          </Button>
+        </Tooltip>
+      ) : null}
+      {node &&
+      (node.type === "image" || node.type === "video") &&
+      node.data.url ? (
+        <Tooltip content={messages.canvas.faceBlur}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            disabled={nodeBusy}
+            aria-label={messages.canvas.faceBlur}
+            onClick={(event) => {
+              event.stopPropagation();
+              setFaceBlurOpen(true);
+            }}
+          >
+            <Icon icon={FaceMask} size={13} />
           </Button>
         </Tooltip>
       ) : null}
@@ -408,11 +451,13 @@ export function CanvasNodeHeaderActions({
       >
         {node?.data.url ? (
           node.type === "image" ? (
-            // eslint-disable-next-line @next/next/no-img-element -- original canvas asset
-            <img
+            <Image
               src={node.data.url}
               alt={node.data.label ?? ""}
-              className="max-h-[78dvh] max-w-full object-contain"
+              fit="contain"
+              className="flex h-[min(60dvh,32rem)] w-full items-center justify-center"
+              imageClassName="max-h-full max-w-full"
+              stateClassName="bg-zinc-950 text-zinc-400"
             />
           ) : (
             <video
@@ -560,6 +605,29 @@ export function CanvasNodeHeaderActions({
         </div>
       </Modal>
 
+      {node && subtitleRemovalOpen && node.type === "video" ? (
+        <CanvasSubtitleRemovalModal
+          open
+          onClose={() => setSubtitleRemovalOpen(false)}
+          canvasId={canvasId}
+          nodeId={nodeId}
+          label={node.data.label}
+          mediaUrl={node.data.url}
+          assetId={node.data.assetId ?? node.data.assetIds?.[0]}
+        />
+      ) : null}
+      {node && faceBlurOpen && (node.type === "image" || node.type === "video") ? (
+        <CanvasFaceBlurModal
+          open
+          onClose={() => setFaceBlurOpen(false)}
+          canvasId={canvasId}
+          nodeId={nodeId}
+          nodeType={node.type}
+          label={node.data.label}
+          mediaUrl={node.data.url}
+          assetId={node.data.assetId ?? node.data.assetIds?.[0]}
+        />
+      ) : null}
       <CanvasNodeInfoModal
         nodeId={nodeId}
         open={infoOpen}

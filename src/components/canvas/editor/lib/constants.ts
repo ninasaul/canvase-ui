@@ -41,10 +41,18 @@ export const CANVAS_EDGE_LABEL_ZOOM = 0.5;
 /** Animated edges repaint every frame; past this many the canvas crawls. */
 export const CANVAS_ANIMATED_EDGE_LIMIT = 80;
 
+/**
+ * Breathing room around a fitted graph.
+ *
+ * React Flow 13 reads a numeric `padding` as **pixels** (12.x treated it as a
+ * ratio), so the canvas uses a percentage instead: 8% ≈ the old `0.2`.
+ */
+export const CANVAS_FIT_VIEW_PADDING = "8%" as const;
+
 export const CANVAS_DEFAULT_FIT_VIEW_OPTIONS = {
   minZoom: CANVAS_MIN_ZOOM,
   maxZoom: CANVAS_DEFAULT_ZOOM,
-  padding: 0.2,
+  padding: CANVAS_FIT_VIEW_PADDING,
 };
 
 export const CANVAS_BACKGROUND_PATTERN_COLORS = {

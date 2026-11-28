@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人脸打码</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --bg-elev: #12141a;
+    --panel: #161922;
+    --panel-2: #1c2030;
+    --line: rgba(255,255,255,.08);
+    --line-strong: rgba(255,255,255,.14);
+    --text: #f2f4f8;
+    --muted: #8b93a7;
+    --accent: #5eead4;
+    --accent-dim: rgba(94,234,212,.14);
+    --accent-text: #042f2e;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --radius: 10px;
+    --control-h: 32px;
+    --shadow: 0 16px 40px rgba(0,0,0,.32);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font: 13px/1.45 "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 520px at 12% -10%, rgba(94,234,212,.07), transparent 55%),
+      radial-gradient(800px 420px at 100% 0%, rgba(99,102,241,.06), transparent 50%),
+      var(--bg);
+  }
+  .app {
+    min-height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 12px 14px 18px;
+  }
+  header.topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: rgba(18,20,26,.72);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, #2dd4bf, #0f766e);
+    color: #042f2e; font-weight: 700; font-size: 11px;
+    letter-spacing: .3px;
+    flex-shrink: 0;
+  }
+  .brand-copy { min-width: 0; }
+  h1 { font-size: 14px; margin: 0; font-weight: 650; letter-spacing: .15px; }
+  .subtitle { margin: 1px 0 0; color: var(--muted); font-size: 11px; }
+  .badge {
+    margin-left: auto; font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); background: rgba(255,255,255,.03);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .badge.loading::before { background: var(--warn); animation: pulse 1.1s infinite; }
+  .badge.ready::before { background: var(--ok); }
+  .badge.error::before { background: var(--err); }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 10px;
+    min-height: 0;
+    align-items: stretch;
+  }
+  @media (max-width: 1024px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .stage {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: min(72vh, 760px);
+  }
+  .stage-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid var(--line);
+    color: var(--muted); font-size: 11px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .stage-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+  .drop {
+    flex: 1; margin: 10px; min-height: 280px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; cursor: pointer;
+    border: 1px dashed var(--line-strong); border-radius: 10px;
+    color: var(--muted);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), transparent),
+      repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(255,255,255,.025) 24px),
+      repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(255,255,255,.025) 24px);
+    transition: border-color .18s, background-color .18s;
+  }
+  .drop:hover, .drop.over {
+    border-color: rgba(94,234,212,.45);
+    background-color: var(--accent-dim);
+  }
+  .drop .big { font-size: 15px; color: var(--text); font-weight: 600; margin: 0; }
+  .drop .hint { font-size: 12px; margin: 0; }
+  .drop-chip {
+    margin-top: 4px; font-size: 10px; letter-spacing: .35px; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(94,234,212,.28);
+    background: var(--accent-dim); padding: 3px 8px; border-radius: 999px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .drop svg { opacity: .7; color: var(--accent); width: 32px; height: 32px; }
+
+  .viewer[hidden], .drop[hidden] { display: none !important; }
+  .viewer { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .canvas-box {
+    position: relative; flex: 1; background: #050607;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 320px;
+  }
+  .canvas-box canvas {
+    display: block; max-width: 100%; max-height: calc(72vh - 96px);
+    width: auto; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .canvas-box video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  .transport {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-top: 1px solid var(--line);
+    background: rgba(0,0,0,.28);
+  }
+  .transport[hidden] { display: none !important; }
+  .transport input[type=range] { flex: 1; }
+  #imageBar { justify-content: space-between; }
+  .mono {
+    font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted); white-space: nowrap;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  .panel {
+    display: flex; flex-direction: column; gap: 8px;
+    position: sticky; top: 10px; align-self: start;
+  }
+  .card {
+    background: rgba(22,25,34,.92);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px;
+    backdrop-filter: blur(10px);
+  }
+  .card h2 {
+    font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px; font-weight: 600;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  .file-name { font-weight: 600; word-break: break-all; margin-bottom: 8px; font-size: 12.5px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd {
+    margin: 0; text-align: right; font-variant-numeric: tabular-nums;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--text);
+  }
+
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; margin-bottom: 5px; color: #c6cbd8;
+  }
+  .field label .val {
+    color: var(--accent); font-variant-numeric: tabular-nums;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px;
+  }
+  select, button, input[type=range] { font: inherit; }
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: var(--control-h);
+    background-color: #151924;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #8b93a7 50%),
+      linear-gradient(135deg, #8b93a7 50%, transparent 50%);
+    background-position:
+      calc(100% - 14px) calc(50% - 1.5px),
+      calc(100% - 9px) calc(50% - 1.5px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0 28px 0 10px;
+    outline: none;
+    line-height: var(--control-h);
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  select:hover {
+    border-color: var(--line-strong);
+    background-color: #1a1f2c;
+  }
+  select:focus {
+    border-color: rgba(94,234,212,.5);
+    box-shadow: 0 0 0 2px rgba(94,234,212,.12);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+      linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  }
+  select option {
+    background: #151924;
+    color: var(--text);
+  }
+  input[type=range] { width: 100%; height: 18px; accent-color: var(--accent); }
+  .check { display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; color: #c6cbd8; }
+  .check input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+  button {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 7px; padding: 0 12px; height: var(--control-h); cursor: pointer;
+    font-size: 12.5px;
+    transition: background .15s, border-color .15s, transform .12s;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--line-strong); background: #242a3b;
+  }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .42; cursor: not-allowed; }
+  button.primary {
+    background: var(--accent); border-color: transparent; color: var(--accent-text); font-weight: 700;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.05); background: #7af0db; }
+  button.icon {
+    width: var(--control-h); height: var(--control-h); padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .row { display: flex; gap: 6px; }
+  .row > * { flex: 1; }
+
+  .progress { margin-top: 10px; }
+  .bar { height: 4px; background: rgba(255,255,255,.06); border-radius: 999px; overflow: hidden; }
+  .bar > i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #14b8a6, #5eead4);
+    transition: width .2s;
+  }
+  .status {
+    font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 16px; white-space: pre-wrap;
+  }
+  .status.err { color: var(--err); }
+  .status.ok { color: var(--ok); }
+  .result { margin-top: 8px; }
+  .result a {
+    display: block; text-align: center; text-decoration: none; color: var(--accent-text);
+    background: var(--ok); border-radius: 7px; padding: 0; height: var(--control-h);
+    line-height: var(--control-h); font-weight: 700; font-size: 12.5px;
+  }
+  .result a:hover { filter: brightness(1.05); }
+  .result .size {
+    display: block; text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .note { font-size: 11px; color: var(--muted); }
+  kbd {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px;
+    padding: 0 3px; font-size: 10px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FM</div>
+      <div class="brand-copy">
+        <h1>Face Mask Studio</h1>
+        <p class="subtitle">本地人脸打码 · 视频 / 图片</p>
+      </div>
+    </div>
+    <span class="badge loading" id="engineBadge">引擎加载中…</span>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="stage-head">
+        <span>Workspace</span>
+        <span>Preview</span>
+      </div>
+      <div class="stage-body">
+        <div class="drop" id="drop">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 16V5"></path>
+            <path d="M8.5 8.5L12 5l3.5 3.5"></path>
+            <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"></path>
+          </svg>
+          <p class="big">拖入视频或图片</p>
+          <p class="hint">点击选择文件 · 支持 MP4 / MOV / JPG / PNG / WebP</p>
+          <span class="drop-chip">Drop media</span>
+        </div>
+        <input type="file" id="fileInput" accept="video/*,image/*" hidden>
+
+        <div class="viewer" id="viewer" hidden>
+          <div class="canvas-box" id="canvasBox">
+            <video id="video" playsinline preload="auto"></video>
+            <canvas id="canvas"></canvas>
+          </div>
+          <div class="transport" id="transport">
+            <button class="icon" id="playBtn" title="播放 / 暂停 (空格)">▶</button>
+            <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+            <span class="mono" id="timeLabel">0:00 / 0:00</span>
+            <button id="changeBtn" title="重新选择文件">更换</button>
+          </div>
+          <div class="transport" id="imageBar" hidden>
+            <span class="mono" id="imageHint">Image preview</span>
+            <button id="changeImgBtn" title="重新选择文件">更换</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="card" id="infoCard" hidden>
+        <h2 id="infoTitle">Source</h2>
+        <div class="file-name" id="fileName"></div>
+        <dl class="kv">
+          <dt>类型</dt><dd id="infoKind"></dd>
+          <dt>分辨率</dt><dd id="infoRes"></dd>
+          <dt id="infoDurLabel">时长</dt><dd id="infoDur"></dd>
+          <dt>大小</dt><dd id="infoSize"></dd>
+          <dt id="infoAudioLabel">声音</dt><dd id="infoAudio"></dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>Parameters</h2>
+        <div class="field">
+          <label for="area">打码区域</label>
+          <select id="area">
+            <option value="face" selected>整张脸（贴合脸型）</option>
+            <option value="eyes">只遮眼睛和嘴巴</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mode">打码方式</label>
+          <select id="mode">
+            <option value="mosaic" selected>马赛克</option>
+            <option value="blur">高斯模糊</option>
+            <option value="black">纯色遮挡</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="strength">打码强度 <span class="val" id="strengthVal">5</span></label>
+          <input type="range" id="strength" min="1" max="10" step="1" value="5">
+        </div>
+        <div class="field">
+          <label for="pad">面部扩边 <span class="val" id="padVal">20%</span></label>
+          <input type="range" id="pad" min="0" max="60" step="5" value="20">
+        </div>
+        <div class="field">
+          <label for="detect">检测精度</label>
+          <select id="detect">
+            <option value="640">快速（大脸/近景）</option>
+            <option value="960" selected>标准</option>
+            <option value="1280">精确（小脸/远处，较慢）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="previewMask" checked> 预览时显示打码效果</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Export</h2>
+        <div class="row">
+          <button class="primary" id="exportBtn" disabled>开始导出</button>
+          <button id="cancelBtn" disabled>取消</button>
+        </div>
+        <div class="progress">
+          <div class="bar"><i id="progressFill"></i></div>
+          <div class="status" id="status">等待选择视频或图片…</div>
+        </div>
+        <div class="result" id="result" hidden></div>
+        <p class="note" id="stats" style="margin:10px 0 0"></p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script type="module">
+import { FilesetResolver, FaceDetector, FaceLandmarker } from './vendor/vision_bundle.mjs';
+import {
+  Input, Output, BlobSource, BufferTarget, Conversion, Quality,
+  ALL_FORMATS, Mp4OutputFormat, WebMOutputFormat, getFirstEncodableVideoCodec,
+} from './vendor/mediabunny.min.mjs';
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  drop: $('drop'), fileInput: $('fileInput'), viewer: $('viewer'), video: $('video'),
+  canvas: $('canvas'), playBtn: $('playBtn'), seek: $('seek'), timeLabel: $('timeLabel'),
+  changeBtn: $('changeBtn'), changeImgBtn: $('changeImgBtn'), transport: $('transport'),
+  imageBar: $('imageBar'), imageHint: $('imageHint'), engineBadge: $('engineBadge'),
+  infoCard: $('infoCard'), infoTitle: $('infoTitle'), fileName: $('fileName'),
+  infoKind: $('infoKind'), infoRes: $('infoRes'),
+  infoDurLabel: $('infoDurLabel'), infoDur: $('infoDur'), infoSize: $('infoSize'),
+  infoAudioLabel: $('infoAudioLabel'), infoAudio: $('infoAudio'),
+  area: $('area'), mode: $('mode'), strength: $('strength'), strengthVal: $('strengthVal'),
+  pad: $('pad'), padVal: $('padVal'), detect: $('detect'), previewMask: $('previewMask'),
+  exportBtn: $('exportBtn'), cancelBtn: $('cancelBtn'),
+  progressFill: $('progressFill'), status: $('status'), result: $('result'), stats: $('stats'),
+};
+
+const ctx = els.canvas.getContext('2d');
+const detCanvas = document.createElement('canvas');
+const detCtx = detCanvas.getContext('2d', { willReadFrequently: false });
+const tileCanvas = document.createElement('canvas');
+const tileCtx = tileCanvas.getContext('2d');
+const cropCanvas = document.createElement('canvas');
+const cropCtx = cropCanvas.getContext('2d');
+const scratch = document.createElement('canvas');
+const scratchCtx = scratch.getContext('2d');
+
+const PREVIEW_MAX_SIDE = 1280;
+const MAX_FACES = 8;
+const MAX_REFINE = 6;            // 每帧最多精修几张脸
+const LM_INPUT = 256;            // 单脸裁剪后送进关键点模型的边长
+// 关键点失败、只能用检测框兜底时，各模型要求的置信度（短距离模型容易把大色块当脸，阈值要高）
+const FALLBACK_SCORE = { short: 0.70, full: 0.45, tile: 1.01 };
+const TILE_GRID = 3;             // 找不到大脸时的分块放大网格（3 = 3x3，小脸放大 3 倍）
+
+const state = {
+  file: null, kind: null, url: null, sourceImage: null,
+  duration: 0, vw: 0, vh: 0, hasAudio: null,
+  landmarker: null, detectors: [], engineKind: null,
+  exporting: false, conversion: null, blobUrl: null,
+  looping: false, detEvery: 1, frameNo: 0, faces: [],
+  stats: { frames: 0, faces: 0, multi: 0 },
+};
+
+let detClock = 0;
+
+/* ---------------------------------------------------------------- 工具函数 */
+
+function fitSize(w, h, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  return [Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s))];
+}
+
+function ensureCanvasSize(canvas, w, h) {
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+}
+
+function fmtDuration(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '--';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+function setStatus(text, cls = '') {
+  els.status.textContent = text;
+  els.status.className = 'status' + (cls ? ' ' + cls : '');
+  if (window.parent !== window) {
+    window.parent.postMessage(
+      { type: 'momo-face-blur-status', text, tone: cls },
+      window.location.origin,
+    );
+  }
+}
+
+function setProgress(pct) {
+  els.progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if (window.parent !== window) {
+    window.parent.postMessage(
+      { type: 'momo-face-blur-progress', value: Math.max(0, Math.min(100, pct)) },
+      window.location.origin,
+    );
+  }
+}
+
+function postPreview(blob) {
+  if (!blob || window.parent === window) return;
+  window.parent.postMessage(
+    { type: 'momo-face-blur-preview', blob },
+    window.location.origin,
+  );
+}
+
+async function sendPreview() {
+  if (!state.engineKind || !state.vw || !state.vh) return;
+  try {
+    const [w, h] = fitSize(state.vw, state.vh, 960);
+    const previewCanvas = document.createElement('canvas');
+    previewCanvas.width = w;
+    previewCanvas.height = h;
+    const previewCtx = previewCanvas.getContext('2d');
+    const source = state.kind === 'image' ? state.sourceImage : els.video;
+    if (!source) return;
+    if (state.kind === 'video' && els.video.readyState < 2) return;
+    previewCtx.drawImage(source, 0, 0, w, h);
+    const faces = runEngine(previewCanvas);
+    paintFaces(previewCtx, faces, els.mode.value, Number(els.strength.value));
+    const blob = await new Promise((resolve) => {
+      previewCanvas.toBlob((value) => resolve(value), 'image/jpeg', 0.85);
+    });
+    postPreview(blob);
+  } catch (error) {
+    console.error('preview failed', error);
+  }
+}
+
+async function seekAndPreview(time) {
+  if (!state.file || state.kind !== 'video' || !Number.isFinite(time)) return;
+  const target = Math.max(0, Math.min(state.duration || time, time));
+  if (Math.abs(els.video.currentTime - target) < 0.01) {
+    await sendPreview();
+    return;
+  }
+  const done = new Promise((resolve) => {
+    els.video.addEventListener('seeked', resolve, { once: true });
+  });
+  els.video.currentTime = target;
+  await Promise.race([
+    done,
+    new Promise((resolve) => setTimeout(resolve, 800)),
+  ]);
+  await sendPreview();
+}
+
+function nextDetTs() {
+  detClock += 33;
+  return detClock;
+}
+
+/* ------------------------------------------------------- 关键点索引与多边形 */
+
+// 478 点模型里构成脸部外轮廓的点（按闭合顺序），优先从库里取
+const OVAL_FALLBACK = [
+  10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379,
+  378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127,
+  162, 21, 54, 103, 67, 109,
+];
+const FACE_OVAL = (() => {
+  try {
+    const conns = FaceLandmarker.FACE_LANDMARKS_FACE_OVAL;
+    if (Array.isArray(conns) && conns.length >= 20) {
+      const ring = conns.map((c) => c.start);
+      if (ring.every((i) => Number.isInteger(i))) return ring;
+    }
+  } catch { /* 用兜底表 */ }
+  return OVAL_FALLBACK;
+})();
+
+const LEFT_EYE = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+const RIGHT_EYE = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+const LIPS_OUTER = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185];
+
+function polyCentroid(poly) {
+  let cx = 0, cy = 0;
+  for (const p of poly) { cx += p.x; cy += p.y; }
+  return { cx: cx / poly.length, cy: cy / poly.length };
+}
+
+function polyBBox(poly) {
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  for (const p of poly) {
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+  }
+  return { x: minX, y: minY, w: Math.max(1e-6, maxX - minX), h: Math.max(1e-6, maxY - minY) };
+}
+
+function expandPoly(poly, pad) {
+  if (!pad) return poly;
+  const { cx, cy } = polyCentroid(poly);
+  const f = 1 + pad;
+  return poly.map((p) => ({ x: cx + (p.x - cx) * f, y: cy + (p.y - cy) * f }));
+}
+
+function rectPoly(b) {
+  return [
+    { x: b.x, y: b.y }, { x: b.x + b.w, y: b.y },
+    { x: b.x + b.w, y: b.y + b.h }, { x: b.x, y: b.y + b.h },
+  ];
+}
+
+function blendPoly(a, b, t) {
+  const n = Math.min(a.length, b.length);
+  const out = new Array(n);
+  for (let i = 0; i < n; i++) {
+    out[i] = { x: a[i].x + (b[i].x - a[i].x) * t, y: a[i].y + (b[i].y - a[i].y) * t };
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------ 人脸轨迹跟踪 */
+/**
+ * 关键点/检测自带时序信息，这里只负责：
+ *  - 质心匹配，匹配不上的当成新目标（防止框"飞"到别人身上）
+ *  - 移动时完全跟随（不做位置平滑，避免拖尾盖到脸外），静止时轻微抗抖
+ *  - 漏检时沿用上一帧，最多 hold 帧
+ */
+class FaceTracker {
+  constructor(smooth = 0.5, holdFrames = 3, maxDist = 0.2) {
+    this.smooth = smooth;
+    this.holdFrames = holdFrames;
+    this.maxDist = maxDist;
+    this.tracks = [];
+  }
+  reset() { this.tracks = []; }
+  update(faces) {
+    const used = new Set();
+    const out = [];
+
+    for (const t of this.tracks) {
+      let best = -1, bestD = this.maxDist;
+      faces.forEach((f, i) => {
+        if (used.has(i)) return;
+        const d = Math.hypot(f.cx - t.face.cx, f.cy - t.face.cy);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) {
+        used.add(best);
+        const cur = faces[best];
+        t.face = bestD < 0.02 ? blendFace(t.face, cur, this.smooth) : cur;
+        t.missed = 0;
+        out.push(t.face);
+      } else {
+        t.missed += 1;
+        if (t.missed <= this.holdFrames) out.push(t.face);
+      }
+    }
+
+    faces.forEach((f, i) => {
+      if (used.has(i)) return;
+      this.tracks.push({ face: f, missed: 0 });
+      out.push(f);
+    });
+
+    this.tracks = this.tracks.filter((t) => t.missed <= this.holdFrames);
+    return out;
+  }
+}
+
+function blendFace(a, b, t) {
+  return {
+    cx: a.cx + (b.cx - a.cx) * t,
+    cy: a.cy + (b.cy - a.cy) * t,
+    oval: blendPoly(a.oval, b.oval, t),
+    eyes: a.eyes && b.eyes ? blendPoly(a.eyes, b.eyes, t) : b.eyes,
+    mouth: a.mouth && b.mouth ? blendPoly(a.mouth, b.mouth, t) : b.mouth,
+  };
+}
+
+const tracker = new FaceTracker();
+
+/* -------------------------------------------------------------- 打码绘制 */
+function tracePolygon(context, poly, W, H) {
+  context.beginPath();
+  for (let i = 0; i < poly.length; i++) {
+    const x = poly[i].x * W;
+    const y = poly[i].y * H;
+    if (i === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  }
+  context.closePath();
+}
+
+/**
+ * 按多边形打码：裁出区域后做马赛克 / 模糊 / 纯色。
+ * 强度按区域自身尺寸换算，大小区域观感一致。
+ */
+function paintPolys(context, polys, mode, strength) {
+  const W = context.canvas.width;
+  const H = context.canvas.height;
+  if (!polys.length) return;
+  context.save();
+  context.fillStyle = '#000';
+
+  for (const poly of polys) {
+    const bb = polyBBox(poly);
+    const x = Math.max(0, Math.round(bb.x * W));
+    const y = Math.max(0, Math.round(bb.y * H));
+    const w = Math.min(W - x, Math.round(bb.w * W));
+    const h = Math.min(H - y, Math.round(bb.h * H));
+    if (w < 3 || h < 3) continue;
+    const short = Math.min(w, h);
+
+    tracePolygon(context, poly, W, H);
+
+    if (mode === 'black') {
+      context.fill();
+      continue;
+    }
+
+    context.save();
+    tracePolygon(context, poly, W, H);
+    context.clip();
+
+    if (mode === 'mosaic') {
+      const blocksAcross = Math.max(5, 34 - strength * 2.8);
+      const block = Math.max(3, Math.round(short / blocksAcross));
+      const sw = Math.max(1, Math.round(w / block));
+      const sh = Math.max(1, Math.round(h / block));
+      if (scratch.width < sw || scratch.height < sh) {
+        scratch.width = Math.max(scratch.width, sw);
+        scratch.height = Math.max(scratch.height, sh);
+      }
+      scratchCtx.clearRect(0, 0, sw, sh);
+      scratchCtx.imageSmoothingEnabled = true;
+      scratchCtx.drawImage(context.canvas, x, y, w, h, 0, 0, sw, sh);
+      context.imageSmoothingEnabled = false;
+      context.drawImage(scratch, 0, 0, sw, sh, x, y, w, h);
+    } else {
+      const radius = Math.max(3, short * (0.05 + strength * 0.022));
+      const ex = Math.ceil(radius * 2);
+      const sx = Math.max(0, x - ex);
+      const sy = Math.max(0, y - ex);
+      const sw = Math.min(W - sx, w + ex * 2);
+      const sh = Math.min(H - sy, h + ex * 2);
+      context.filter = `blur(${radius.toFixed(1)}px)`;
+      context.drawImage(context.canvas, sx, sy, sw, sh, sx, sy, sw, sh);
+      context.filter = 'none';
+    }
+    context.restore();
+  }
+  context.restore();
+}
+
+/** 根据“打码区域”设置决定一张脸要打哪几块 */
+function polysForFace(face) {
+  if (els.area.value === 'eyes' && face.eyes && face.mouth) return [face.eyes, face.mouth];
+  return [face.oval];
+}
+
+function paintFaces(context, faces, mode, strength) {
+  const polys = [];
+  for (const f of faces) polys.push(...polysForFace(f));
+  paintPolys(context, polys, mode, strength);
+}
+
+/* --------------------------------------------------------------- 检测封装 */
+
+/** 把检测框换算成帧内归一化坐标 */
+function normBox(box, W, H, ox, oy, scaleX, scaleY) {
+  const x = (ox + box.originX * scaleX) / W;
+  const y = (oy + box.originY * scaleY) / H;
+  const w = (box.width * scaleX) / W;
+  const h = (box.height * scaleY) / H;
+  return { x, y, w, h };
+}
+
+function iouRect(a, b) {
+  const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const inter = ix * iy;
+  if (inter <= 0) return 0;
+  const uni = a.w * a.h + b.w * b.h - inter;
+  return uni > 0 ? inter / uni : 0;
+}
+
+/**
+ * 整帧候选：两个模型各跑一遍（短距离抓近景大脸，全距离抓远处小脸）。
+ */
+function detectCandidates(canvas) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const cands = [];
+  const collect = (res, src) => {
+    for (const d of res.detections) {
+      const b = d.boundingBox;
+      if (!b || b.width < 2 || b.height < 2) continue;
+      const nb = normBox(b, W, H, 0, 0, 1, 1);
+      const score = d.categories && d.categories[0] ? d.categories[0].score : 0;
+      const ar = nb.w / nb.h;
+      if (ar < 0.45 || ar > 2.2) continue;      // 长宽比不像脸
+      if (nb.w * nb.h > 0.5) continue;          // 超过半个画面，几乎肯定误检
+      cands.push({ ...nb, score, src });
+    }
+  };
+  collect(state.detectors[0].detectForVideo(canvas, nextDetTs()), 'short');
+  collect(state.detectors[1].detectForVideo(canvas, nextDetTs()), 'full');
+  return dedupeCands(cands);
+}
+
+/**
+ * 分块放大候选：把画面切成 3x3，每块放大到整张画布再检测，
+ * 让远景里的小脸在模型输入里变大。只在整帧一无所获时启用。
+ */
+function detectTiled(canvas) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const gw = W / TILE_GRID;
+  const gh = H / TILE_GRID;
+  const cands = [];
+  for (let gy = 0; gy < TILE_GRID; gy++) {
+    for (let gx = 0; gx < TILE_GRID; gx++) {
+      ensureCanvasSize(tileCanvas, W, H);
+      tileCtx.drawImage(canvas, gx * gw, gy * gh, gw, gh, 0, 0, W, H);
+      const res = state.detectors[1].detectForVideo(tileCanvas, nextDetTs());
+      for (const d of res.detections) {
+        const b = d.boundingBox;
+        if (!b || b.width < 2 || b.height < 2) continue;
+        const nb = normBox(b, W, H, gx * gw, gy * gh, gw / W, gh / H);
+        const score = d.categories && d.categories[0] ? d.categories[0].score : 0;
+        const ar = nb.w / nb.h;
+        if (ar < 0.45 || ar > 2.2) continue;
+        if (nb.w * nb.h > 0.5) continue;
+        cands.push({ ...nb, score, src: 'tile' });
+      }
+    }
+  }
+  return dedupeCands(cands);
+}
+
+function dedupeCands(cands) {
+  cands.sort((a, b) => b.w * b.h - a.w * a.h);
+  const kept = [];
+  for (const c of cands) {
+    if (kept.some((k) => iouRect(k, c) > 0.4)) continue;
+    kept.push(c);
+  }
+  return kept;
+}
+
+const lmClock = { v: 0 };
+
+/**
+ * 用关键点把检测框细化成贴合脸型（以及眼睛、嘴巴）的轮廓。
+ * 返回 null 表示这帧拿不到关键点。
+ */
+function refineFace(canvas, box) {
+  if (!state.landmarker) return null;
+  const W = canvas.width;
+  const H = canvas.height;
+  const px = box.x * W, py = box.y * H, pw = box.w * W, ph = box.h * H;
+
+  // 大脸（占画面 1/3 以上宽）直接在整帧上取关键点：
+  // 再裁剪一次的话脸会占满裁剪图，关键点模型反而更容易失败
+  if (box.w > 0.33 || ph > H * 0.85) {
+    const whole = state.landmarker.detect(canvas);
+    const faces0 = whole.faceLandmarks || [];
+    let pick = null, pickD = Infinity;
+    for (const lms of faces0) {
+      let cx = 0, cy = 0;
+      for (const q of lms) { cx += q.x; cy += q.y; }
+      cx /= lms.length; cy /= lms.length;
+      const d = Math.hypot(cx - (box.x + box.w / 2), cy - (box.y + box.h / 2));
+      if (d < pickD) { pickD = d; pick = lms; }
+    }
+    if (pick) {
+      const mapW = (i) => ({ x: pick[i].x, y: pick[i].y });
+      return buildParts(mapW, pick);
+    }
+    return null;
+  }
+
+  const m = 0.45;
+  let sx = px - pw * m, sy = py - ph * m;
+  let sw = pw * (1 + 2 * m), sh = ph * (1 + 2 * m);
+  if (sx < 0) { sw += sx; sx = 0; }
+  if (sy < 0) { sh += sy; sy = 0; }
+  if (sx + sw > W) sw = W - sx;
+  if (sy + sh > H) sh = H - sy;
+  if (sw < 8 || sh < 8) return null;
+
+  const scale = LM_INPUT / Math.max(sw, sh);
+  const dw = Math.max(32, Math.round(sw * scale));
+  const dh = Math.max(32, Math.round(sh * scale));
+  ensureCanvasSize(cropCanvas, dw, dh);
+  cropCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, dw, dh);
+
+  const res = state.landmarker.detect(cropCanvas);
+  const faces = res.faceLandmarks || [];
+  if (!faces.length) return null;
+
+  let best = null, bestD = Infinity;
+  for (const lms of faces) {
+    let cx = 0, cy = 0;
+    for (const p of lms) { cx += p.x; cy += p.y; }
+    cx /= lms.length;
+    cy /= lms.length;
+    const d = Math.hypot(cx - 0.5, cy - 0.5);
+    if (d < bestD) { bestD = d; best = lms; }
+  }
+  if (!best) return null;
+
+  const map = (i) => {
+    const p = best[i] || best[0];
+    return { x: (sx + p.x * sw) / W, y: (sy + p.y * sh) / H };
+  };
+  return buildParts(map, best);
+}
+
+/** 由一组 478 点关键点算出脸部轮廓、双眼带、嘴唇轮廓（都已归一化） */
+function buildParts(map, lms) {
+  const oval = FACE_OVAL.map(map);
+  const eyesL = LEFT_EYE.map(map);
+  const eyesR = RIGHT_EYE.map(map);
+  const lips = LIPS_OUTER.map(map);
+
+  // 眼睛：两只眼的联合外框，向上多留一点盖住眉毛
+  const eb = polyBBox([...eyesL, ...eyesR]);
+  const eyesPoly = rectPoly({
+    x: eb.x - eb.w * 0.10,
+    y: eb.y - eb.h * 1.15,
+    w: eb.w * 1.24,
+    h: eb.h * 2.5,
+  });
+  return { oval, eyes: eyesPoly, mouth: lips };
+}
+
+function makeFace(parts, pad, cx, cy) {
+  return {
+    cx, cy,
+    oval: expandPoly(parts.oval, pad),
+    eyes: parts.eyes ? expandPoly(parts.eyes, pad * 0.6) : null,
+    mouth: parts.mouth ? expandPoly(parts.mouth, pad * 1.0) : null,
+  };
+}
+
+/**
+ * 在当前检测画布上跑一轮：多尺度检测 → 逐脸关键点精修 → 返回可直接打码的人脸。
+ */
+const DEBUG = new URLSearchParams(location.search).has('debug');
+
+function buildFaces(canvas, cands, pad, allowFallback) {
+  const faces = [];
+  const trace = [];
+  cands.slice(0, MAX_FACES).forEach((cand, i) => {
+    const cx = cand.x + cand.w / 2;
+    const cy = cand.y + cand.h / 2;
+    const parts = i < MAX_REFINE ? refineFace(canvas, cand) : null;
+    if (parts) {
+      faces.push(makeFace(parts, pad, cx, cy));
+      trace.push({ box: cand, kept: 'landmark' });
+      return;
+    }
+    const gate = FALLBACK_SCORE[cand.src] ?? 1.01;
+    if (!allowFallback || cand.score < gate) {
+      trace.push({ box: cand, kept: `dropped(${allowFallback ? 'low-score' : 'no-landmark'})` });
+      return;
+    }
+    // 检测框兜底：框内缩一点，避免糊到头发和背景
+    const box = { x: cand.x + cand.w * 0.1, y: cand.y + cand.h * 0.1, w: cand.w * 0.8, h: cand.h * 0.8 };
+    faces.push({ cx, cy, oval: expandPoly(rectPoly(box), pad), eyes: null, mouth: null });
+    trace.push({ box: cand, kept: 'box-fallback' });
+  });
+  return { faces, trace };
+}
+
+/**
+ * 跑一轮检测：先整帧；整帧一张脸都没确认出来，才启用 3x3 分块放大兜底
+ * （分块容易在暗部/灯光上误检，所以强制要求关键点确认）。
+ */
+function runEngine(canvas) {
+  const pad = Number(els.pad.value) / 100;
+
+  const full = buildFaces(canvas, detectCandidates(canvas), pad, true);
+  let faces = full.faces;
+  let trace = full.trace;
+  let usedTiles = false;
+
+  if (!faces.length) {
+    const tiled = buildFaces(canvas, detectTiled(canvas), pad, false);
+    if (tiled.faces.length) {
+      faces = tiled.faces;
+      trace = tiled.trace;
+      usedTiles = true;
+    }
+  }
+
+  if (DEBUG) window.__blurTrace = { cands: faces.length ? trace.map((t) => t.box) : [], trace, usedTiles };
+  return faces;
+}
+
+/** 预览用：检测 + 跟踪 + 统计 */
+function analyze(sourceCanvas) {
+  const [dw, dh] = fitSize(state.vw, state.vh, Number(els.detect.value));
+  ensureCanvasSize(detCanvas, dw, dh);
+  detCtx.drawImage(sourceCanvas, 0, 0, dw, dh);
+
+  const faces = runEngine(detCanvas);
+  state.stats.frames += 1;
+  if (faces.length) {
+    state.stats.faces += 1;
+    if (faces.length > 1) state.stats.multi += 1;
+  }
+  state.faces = tracker.update(faces);
+  return state.faces;
+}
+
+/* ---------------------------------------------------------------- 引擎加载 */
+async function initEngine() {
+  try {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined') {
+      throw new Error('当前浏览器不支持 WebCodecs。请使用较新版本的 Chrome 或 Edge。');
+    }
+    const fileset = await FilesetResolver.forVisionTasks('./vendor/wasm');
+    if (String(fileset.wasmBinaryPath).includes('nosimd')) {
+      throw new Error('当前浏览器不支持 WebAssembly SIMD，无法加载检测模型。请升级浏览器。');
+    }
+
+    const mk = (model, conf) => FaceDetector.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: `./vendor/models/${model}`, delegate: 'CPU' },
+      runningMode: 'VIDEO',
+      minDetectionConfidence: conf,
+      minSuppressionThreshold: 0.3,
+    });
+    const [shortRange, fullRange] = await Promise.all([
+      mk('blaze_face_short_range.tflite', 0.5),
+      mk('blaze_face_full_range.tflite', 0.45),
+    ]);
+    state.detectors = [shortRange, fullRange];
+
+    try {
+      state.landmarker = await FaceLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: './vendor/models/face_landmarker.task', delegate: 'CPU' },
+        runningMode: 'IMAGE',
+        numFaces: 2,
+        minFaceDetectionConfidence: 0.35,
+        minFacePresenceConfidence: 0.35,
+        outputFaceBlendshapes: false,
+        outputFacialTransformationMatrixes: false,
+      });
+      state.engineKind = 'landmark';
+      els.engineBadge.className = 'badge ready';
+      els.engineBadge.textContent = '引擎就绪 · 关键点精修';
+    } catch (err) {
+      console.warn('关键点模型不可用，只用检测框：', err);
+      state.engineKind = 'box';
+      els.engineBadge.className = 'badge ready';
+      els.engineBadge.textContent = '引擎就绪 · 检测框';
+    }
+
+    if (state.file && !state.exporting) els.exportBtn.disabled = false;
+    if (!state.file) setStatus('引擎就绪，拖入视频或图片开始。');
+    if (window.parent !== window) {
+      window.parent.postMessage(
+        { type: 'momo-face-blur-engine-ready' },
+        window.location.origin,
+      );
+      void sendPreview();
+    }
+  } catch (err) {
+    console.error(err);
+    els.engineBadge.className = 'badge error';
+    els.engineBadge.textContent = '引擎加载失败';
+    setStatus('引擎加载失败：' + err.message, 'err');
+  }
+}
+
+/* ------------------------------------------------------------ 预览与播放 */
+function syncCanvasSize() {
+  const [w, h] = fitSize(state.vw, state.vh, PREVIEW_MAX_SIDE);
+  els.canvas.width = w;
+  els.canvas.height = h;
+  els.canvas.style.aspectRatio = `${w} / ${h}`;
+}
+
+function mediaSource() {
+  return state.kind === 'image' ? state.sourceImage : els.video;
+}
+
+function drawRaw() {
+  if (!state.vw) return;
+  const source = mediaSource();
+  if (!source) return;
+  ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+  ctx.drawImage(source, 0, 0, els.canvas.width, els.canvas.height);
+}
+
+function syncKindUi() {
+  const isImage = state.kind === 'image';
+  els.transport.hidden = isImage;
+  els.imageBar.hidden = !isImage;
+  els.infoTitle.textContent = isImage ? '图片信息' : '视频信息';
+  els.infoKind.textContent = isImage ? '图片' : '视频';
+  els.infoDurLabel.hidden = isImage;
+  els.infoDur.hidden = isImage;
+  els.infoAudioLabel.hidden = isImage;
+  els.infoAudio.hidden = isImage;
+  els.exportBtn.textContent = isImage ? '开始打码' : '开始导出';
+  els.cancelBtn.hidden = isImage;
+}
+
+function drawCurrentFrame() {
+  if (!state.vw) return;
+  drawRaw();
+  if (!els.previewMask.checked || !state.engineKind) return;
+
+  const doDetect = state.frameNo % state.detEvery === 0;
+  state.frameNo += 1;
+  if (!doDetect) {
+    paintFaces(ctx, state.faces, els.mode.value, Number(els.strength.value));
+    return;
+  }
+
+  const t0 = performance.now();
+  try {
+    const faces = analyze(els.canvas);
+    paintFaces(ctx, faces, els.mode.value, Number(els.strength.value));
+  } catch (err) {
+    console.error(err);
+    if (String(err && err.message).includes('monotonically')) detClock += 1e6;
+  }
+  const dt = performance.now() - t0;
+  if (dt > 30 && state.detEvery < 2) state.detEvery += 1;
+  else if (dt < 15 && state.detEvery > 1 && state.frameNo % 30 === 0) state.detEvery -= 1;
+  updateStats();
+}
+
+const hasRVFC = typeof HTMLVideoElement !== 'undefined'
+  && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+
+function onVideoFrame(cb) {
+  if (hasRVFC) els.video.requestVideoFrameCallback(() => cb());
+  else requestAnimationFrame(() => cb());
+}
+
+function startLoop() {
+  if (state.looping) return;
+  state.looping = true;
+  const tick = () => {
+    if (!state.looping) return;
+    drawCurrentFrame();
+    onVideoFrame(tick);
+  };
+  onVideoFrame(tick);
+}
+
+function stopLoop() {
+  state.looping = false;
+}
+
+function updateStats() {
+  const s = state.stats;
+  if (!s.frames) { els.stats.textContent = ''; return; }
+  els.stats.textContent = `预览统计：已分析 ${s.frames} 帧，其中 ${s.faces} 帧检出人脸`
+    + (s.multi ? `（${s.multi} 帧为多张脸）` : '');
+}
+
+let seeking = false;
+
+function updateTimeLabel() {
+  const cur = els.video.currentTime || 0;
+  els.timeLabel.textContent = `${fmtDuration(cur)} / ${fmtDuration(state.duration)}`;
+  if (!seeking) els.seek.value = state.duration ? String(Math.round((cur / state.duration) * 1000)) : '0';
+}
+
+/* ----------------------------------------------------------------- 载入文件 */
+function isVideoFile(file) {
+  return /^video\//.test(file.type) || /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(file.name);
+}
+
+function isImageFile(file) {
+  return /^image\//.test(file.type) || /\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name);
+}
+
+function resetMediaState(file) {
+  stopLoop();
+  els.video.pause();
+  els.video.removeAttribute('src');
+  els.video.load();
+  if (state.url) URL.revokeObjectURL(state.url);
+  if (state.sourceImage && state.sourceImage.close) {
+    try { state.sourceImage.close(); } catch (_) {}
+  }
+  state.file = file;
+  state.kind = null;
+  state.url = null;
+  state.sourceImage = null;
+  state.duration = 0;
+  state.vw = 0;
+  state.vh = 0;
+  state.hasAudio = null;
+  state.stats = { frames: 0, faces: 0, multi: 0 };
+  state.faces = [];
+  tracker.reset();
+  state.detEvery = 1;
+  state.frameNo = 0;
+  els.stats.textContent = '';
+  els.result.hidden = true;
+  if (state.blobUrl) { URL.revokeObjectURL(state.blobUrl); state.blobUrl = null; }
+}
+
+async function loadImageFile(file) {
+  state.kind = 'image';
+  syncKindUi();
+  els.drop.hidden = true;
+  els.viewer.hidden = false;
+  els.infoCard.hidden = false;
+  els.fileName.textContent = file.name;
+  els.infoSize.textContent = fmtSize(file.size);
+  els.infoRes.textContent = '读取中…';
+  els.exportBtn.disabled = true;
+  setStatus('正在读取图片…');
+  setProgress(0);
+
+  let bitmap = null;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      bitmap = await createImageBitmap(file);
+      state.sourceImage = bitmap;
+      state.vw = bitmap.width;
+      state.vh = bitmap.height;
+    } else {
+      state.url = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('图片无法解码'));
+        el.src = state.url;
+      });
+      state.sourceImage = img;
+      state.vw = img.naturalWidth;
+      state.vh = img.naturalHeight;
+    }
+    els.infoRes.textContent = `${state.vw} × ${state.vh}`;
+    syncCanvasSize();
+    els.exportBtn.disabled = !state.engineKind;
+    setStatus(state.engineKind ? '已就绪，可以点“开始打码”。' : '引擎加载中…');
+    requestAnimationFrame(drawCurrentFrame);
+  } catch (err) {
+    console.error(err);
+    setStatus('读取图片失败：' + (err && err.message ? err.message : String(err)), 'err');
+  }
+}
+
+async function loadVideoFile(file) {
+  state.kind = 'video';
+  syncKindUi();
+  state.url = URL.createObjectURL(file);
+  els.video.src = state.url;
+  els.drop.hidden = true;
+  els.viewer.hidden = false;
+  els.infoCard.hidden = false;
+  els.fileName.textContent = file.name;
+  els.infoSize.textContent = fmtSize(file.size);
+  els.infoRes.textContent = '读取中…';
+  els.infoDur.textContent = '读取中…';
+  els.infoAudio.textContent = '读取中…';
+  els.exportBtn.disabled = true;
+  setStatus('正在读取视频信息…');
+  setProgress(0);
+
+  try {
+    const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+    const vTrack = await input.getPrimaryVideoTrack();
+    if (!vTrack) throw new Error('文件里没有视频轨道');
+    const [w, h] = await Promise.all([vTrack.getDisplayWidth(), vTrack.getDisplayHeight()]);
+    state.vw = w;
+    state.vh = h;
+    const aTrack = await input.getPrimaryAudioTrack();
+    state.hasAudio = !!aTrack;
+    els.infoRes.textContent = `${w} × ${h}`;
+    els.infoAudio.textContent = aTrack ? '有' : '无';
+    const decodable = await vTrack.canDecode();
+    if (!decodable) {
+      setStatus('注意：浏览器可能无法解码该视频的编码格式，预览会失败，导出也可能不支持。', 'err');
+    }
+    syncCanvasSize();
+    els.exportBtn.disabled = !state.engineKind;
+    if (state.engineKind) setStatus('已就绪，可以点“开始导出”。');
+  } catch (err) {
+    console.error(err);
+    setStatus('读取视频信息失败：' + err.message, 'err');
+  }
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  if (state.exporting) { setStatus('正在处理，请稍后再换文件', 'err'); return; }
+  const video = isVideoFile(file);
+  const image = isImageFile(file);
+  if (!video && !image) {
+    setStatus('请选择视频或图片文件', 'err');
+    return;
+  }
+  resetMediaState(file);
+  if (image && !video) await loadImageFile(file);
+  else await loadVideoFile(file);
+  if (window.parent !== window) {
+    window.parent.postMessage(
+      { type: 'momo-face-blur-loaded', kind: state.kind, duration: state.duration },
+      window.location.origin,
+    );
+    void sendPreview();
+  }
+}
+
+els.video.addEventListener('loadedmetadata', () => {
+  state.duration = els.video.duration || 0;
+  els.infoDur.textContent = fmtDuration(state.duration);
+  if (!state.vw) {
+    state.vw = els.video.videoWidth;
+    state.vh = els.video.videoHeight;
+    els.infoRes.textContent = `${state.vw} × ${state.vh}`;
+    syncCanvasSize();
+  }
+  updateTimeLabel();
+  if (window.parent !== window) {
+    window.parent.postMessage(
+      { type: 'momo-face-blur-meta', duration: state.duration },
+      window.location.origin,
+    );
+  }
+  requestAnimationFrame(drawCurrentFrame);
+});
+
+els.video.addEventListener('loadeddata', () => {
+  if (window.parent !== window) void sendPreview();
+});
+
+els.video.addEventListener('error', () => {
+  setStatus('浏览器无法播放这个视频（编码格式或容器不支持）。可以尝试“开始导出”，导出走的是另一条解码路径。', 'err');
+});
+
+els.video.addEventListener('play', () => {
+  els.playBtn.textContent = '❚❚';
+  startLoop();
+});
+els.video.addEventListener('pause', () => {
+  els.playBtn.textContent = '▶';
+  stopLoop();
+  drawCurrentFrame();
+});
+els.video.addEventListener('seeked', () => {
+  if (!state.looping) drawCurrentFrame();
+});
+els.video.addEventListener('timeupdate', updateTimeLabel);
+
+els.playBtn.addEventListener('click', () => {
+  if (els.video.paused) els.video.play().catch(() => {});
+  else els.video.pause();
+});
+
+els.seek.addEventListener('pointerdown', () => { seeking = true; });
+els.seek.addEventListener('pointerup', () => { seeking = false; });
+els.seek.addEventListener('change', () => { seeking = false; });
+els.seek.addEventListener('input', () => {
+  if (!state.duration) return;
+  els.video.currentTime = (Number(els.seek.value) / 1000) * state.duration;
+  updateTimeLabel();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space') return;
+  if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) return;
+  if (els.viewer.hidden || state.kind !== 'video') return;
+  e.preventDefault();
+  els.playBtn.click();
+});
+
+/* --------------------------------------------------------------- 文件选择 */
+els.drop.addEventListener('click', () => els.fileInput.click());
+els.changeBtn.addEventListener('click', () => els.fileInput.click());
+els.changeImgBtn.addEventListener('click', () => els.fileInput.click());
+els.fileInput.addEventListener('change', () => {
+  const f = els.fileInput.files && els.fileInput.files[0];
+  if (f) loadFile(f);
+  els.fileInput.value = '';
+});
+['dragenter', 'dragover'].forEach((ev) => {
+  els.drop.addEventListener(ev, (e) => { e.preventDefault(); els.drop.classList.add('over'); });
+});
+['dragleave', 'drop'].forEach((ev) => {
+  els.drop.addEventListener(ev, (e) => { e.preventDefault(); els.drop.classList.remove('over'); });
+});
+els.drop.addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+
+document.addEventListener('dragover', (e) => { e.preventDefault(); });
+document.addEventListener('drop', (e) => {
+  if (e.target === els.drop || els.drop.contains(e.target)) return;
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+
+/* ------------------------------------------------------------ 参数变化处理 */
+els.strength.addEventListener('input', () => { els.strengthVal.textContent = els.strength.value; });
+els.pad.addEventListener('input', () => { els.padVal.textContent = els.pad.value + '%'; });
+[els.mode, els.area].forEach((el) => el.addEventListener('change', () => {
+  if (!state.looping && state.vw) drawCurrentFrame();
+}));
+els.previewMask.addEventListener('change', () => { if (!state.looping && state.vw) drawCurrentFrame(); });
+els.detect.addEventListener('change', () => { tracker.reset(); drawCurrentFrame(); });
+
+/* ------------------------------------------------------------------- 导出 */
+function setControlsDisabled(disabled) {
+  [els.area, els.mode, els.strength, els.pad, els.detect, els.previewMask, els.changeBtn, els.changeImgBtn]
+    .forEach((el) => { el.disabled = disabled; });
+}
+
+function pickCodec(w, h) {
+  return getFirstEncodableVideoCodec(['avc', 'hevc', 'av1', 'vp9', 'vp8'], { width: w, height: h });
+}
+
+function showDownload(blob, outName, label) {
+  if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
+  state.blobUrl = URL.createObjectURL(blob);
+  els.result.hidden = false;
+  els.result.innerHTML = '';
+  const a = document.createElement('a');
+  a.href = state.blobUrl;
+  a.download = outName;
+  a.textContent = label;
+  const sizeLine = document.createElement('span');
+  sizeLine.className = 'size';
+  sizeLine.textContent = `${outName} · ${fmtSize(blob.size)}`;
+  els.result.append(a, sizeLine);
+  // Embedded in the canvas editor: hand the processed blob back to the host.
+  if (window.parent !== window) {
+    window.parent.postMessage(
+      { type: 'momo-face-blur-result', blob, name: outName },
+      window.location.origin,
+    );
+  }
+}
+
+async function exportImage() {
+  if (!state.sourceImage) throw new Error('图片尚未加载完成');
+  const W = state.vw;
+  const H = state.vh;
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = W;
+  outCanvas.height = H;
+  const outCtx = outCanvas.getContext('2d');
+  outCtx.drawImage(state.sourceImage, 0, 0, W, H);
+
+  const expDetCanvas = document.createElement('canvas');
+  const expDetCtx = expDetCanvas.getContext('2d');
+  const [dw, dh] = fitSize(W, H, Number(els.detect.value));
+  expDetCanvas.width = dw;
+  expDetCanvas.height = dh;
+  expDetCtx.drawImage(outCanvas, 0, 0, dw, dh);
+
+  tracker.reset();
+  detClock += 1;
+  setProgress(30);
+  const faces = runEngine(expDetCanvas);
+  const tracked = tracker.update(faces);
+  state.faces = tracked;
+  paintFaces(outCtx, tracked, els.mode.value, Number(els.strength.value));
+  setProgress(80);
+
+  // 同步刷新预览
+  drawRaw();
+  if (els.previewMask.checked) {
+    paintFaces(ctx, tracked, els.mode.value, Number(els.strength.value));
+  }
+
+  const preferPng = /\.png$/i.test(state.file.name);
+  const mime = preferPng ? 'image/png' : 'image/jpeg';
+  const ext = preferPng ? 'png' : 'jpg';
+  const blob = await new Promise((resolve, reject) => {
+    outCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error('生成图片失败'))), mime, 0.92);
+  });
+  const base = state.file.name.replace(/\.[^.]+$/, '');
+  const outName = `${base}-blurred.${ext}`;
+  showDownload(blob, outName, '下载打码后的图片');
+  setProgress(100);
+  setStatus(`打码完成：检出 ${faces.length} 张人脸。`, 'ok');
+  els.stats.textContent = '';
+}
+
+async function startExport() {
+  if (!state.file || state.exporting) return;
+  if (!state.engineKind) { setStatus('引擎还没准备好，请稍候', 'err'); return; }
+
+  if (state.kind === 'image') {
+    state.exporting = true;
+    setProgress(0);
+    els.exportBtn.disabled = true;
+    els.cancelBtn.disabled = true;
+    els.result.hidden = true;
+    setControlsDisabled(true);
+    setStatus('正在打码…');
+    try {
+      await exportImage();
+    } catch (err) {
+      console.error(err);
+      setStatus('打码失败：' + (err && err.message ? err.message : String(err)), 'err');
+    } finally {
+      state.exporting = false;
+      els.exportBtn.disabled = !state.file || !state.engineKind;
+      els.cancelBtn.disabled = true;
+      setControlsDisabled(false);
+      tracker.reset();
+    }
+    return;
+  }
+
+  els.video.pause();
+  state.exporting = true;
+  state.faces = [];
+  tracker.reset();
+  detClock += 1;
+  setProgress(0);
+  els.exportBtn.disabled = true;
+  els.cancelBtn.disabled = false;
+  els.result.hidden = true;
+  setControlsDisabled(true);
+  setStatus('准备中…');
+
+  const exportStats = { frames: 0, faces: 0 };
+
+  try {
+    const input = new Input({ source: new BlobSource(state.file), formats: ALL_FORMATS });
+    const vTrack = await input.getPrimaryVideoTrack();
+    if (!vTrack) throw new Error('文件里没有视频轨道');
+    const W = await vTrack.getDisplayWidth();
+    const H = await vTrack.getDisplayHeight();
+
+    const even = (n) => (n % 2 ? n - 1 : n);
+    const codec = await pickCodec(W, H);
+    if (!codec) throw new Error('当前浏览器没有可用的视频编码器（H.264 / VP9 均不可用），无法导出。');
+    const isAvcLike = codec === 'avc' || codec === 'hevc' || codec === 'av1';
+    const outW = isAvcLike ? even(W) : W;
+    const outH = isAvcLike ? even(H) : H;
+    const isWebm = !isAvcLike;
+    setStatus(`正在导出（${isWebm ? 'WebM / ' + codec.toUpperCase() : 'MP4 / ' + codec.toUpperCase()}，${outW}×${outH}）…`);
+
+    const output = new Output({
+      format: isWebm ? new WebMOutputFormat() : new Mp4OutputFormat(),
+      target: new BufferTarget(),
+    });
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    const outCtx = outCanvas.getContext('2d');
+
+    // 导出用独立的检测画布，避免和预览互相干扰
+    const expDetCanvas = document.createElement('canvas');
+    const expDetCtx = expDetCanvas.getContext('2d');
+    const [dw, dh] = fitSize(outW, outH, Number(els.detect.value));
+    expDetCanvas.width = dw;
+    expDetCanvas.height = dh;
+
+    const mode = els.mode.value;
+    const strength = Number(els.strength.value);
+
+    const process = (sample) => {
+      const frame = sample.toCanvasImageSource();
+      outCtx.drawImage(frame, 0, 0, outW, outH);
+      expDetCtx.drawImage(frame, 0, 0, dw, dh);
+
+      const faces = runEngine(expDetCanvas);
+      exportStats.frames += 1;
+      if (faces.length) exportStats.faces += 1;
+      paintFaces(outCtx, tracker.update(faces), mode, strength);
+      return outCanvas;
+    };
+
+    const conversion = await Conversion.init({
+      input,
+      output,
+      video: {
+        codec,
+        quality: new Quality('high'),
+        ...(isAvcLike ? { width: outW, height: outH, fit: 'fill' } : {}),
+        processedWidth: outW,
+        processedHeight: outH,
+        process,
+      },
+      audio: {},
+      showWarnings: false,
+    });
+    state.conversion = conversion;
+
+    if (!conversion.isValid) {
+      const reasons = conversion.discardedTracks.map((t) => `${t.track.type}: ${t.reason}`).join('；');
+      throw new Error('这个视频无法转换为目标格式：' + (reasons || '未知原因'));
+    }
+
+    conversion.onProgress = (p) => setProgress(p * 100);
+    await conversion.execute();
+
+    const buffer = output.target.buffer;
+    if (!buffer) throw new Error('导出失败：没有拿到输出数据');
+    const mime = isWebm ? 'video/webm' : 'video/mp4';
+    const ext = isWebm ? 'webm' : 'mp4';
+    const base = state.file.name.replace(/\.[^.]+$/, '');
+    const outName = `${base}-blurred.${ext}`;
+    const blob = new Blob([buffer], { type: mime });
+
+    showDownload(blob, outName, '下载打码后的视频');
+
+    setProgress(100);
+    setStatus(`导出完成：共处理 ${exportStats.frames} 帧，其中 ${exportStats.faces} 帧检出人脸。`, 'ok');
+    els.stats.textContent = '';
+  } catch (err) {
+    console.error(err);
+    const canceled = err && (err.name === 'ConversionCanceledError' || /cancel/i.test(err.message || ''));
+    if (canceled) {
+      setStatus('已取消导出。');
+      setProgress(0);
+    } else {
+      setStatus('导出失败：' + (err && err.message ? err.message : String(err)), 'err');
+    }
+  } finally {
+    state.exporting = false;
+    state.conversion = null;
+    els.exportBtn.disabled = !state.file || !state.engineKind;
+    els.cancelBtn.disabled = true;
+    setControlsDisabled(false);
+    tracker.reset();
+  }
+}
+
+els.exportBtn.addEventListener('click', startExport);
+els.cancelBtn.addEventListener('click', async () => {
+  if (!state.conversion) return;
+  els.cancelBtn.disabled = true;
+  setStatus('正在取消…');
+  try { await state.conversion.cancel(); } catch (e) { console.error(e); }
+});
+
+/* ------------------------------------------------------------------- 嵌入模式 */
+window.addEventListener('message', async (event) => {
+  if (event.source !== window.parent) return;
+  const data = event.data;
+  if (!data) return;
+  if (data.type === 'momo-face-blur-file' && data.blob instanceof Blob) {
+    const file = new File([data.blob], data.name || 'media', { type: data.blob.type });
+    await loadFile(file);
+    return;
+  }
+  if (data.type === 'momo-face-blur-config') {
+    if (data.area) els.area.value = data.area;
+    if (data.mode) els.mode.value = data.mode;
+    if (data.detect) els.detect.value = String(data.detect);
+    if (typeof data.strength === 'number') {
+      els.strength.value = String(data.strength);
+      els.strengthVal.textContent = String(data.strength);
+    }
+    if (typeof data.pad === 'number') {
+      els.pad.value = String(data.pad);
+      els.padVal.textContent = data.pad + '%';
+    }
+    drawCurrentFrame();
+    if (typeof data.time === 'number' && state.kind === 'video') {
+      void seekAndPreview(data.time);
+    } else {
+      void sendPreview();
+    }
+    return;
+  }
+  if (data.type === 'momo-face-blur-export') {
+    void startExport();
+  }
+});
+
+/* ------------------------------------------------------------------- 启动 */
+initEngine();
+</script>
+</body>
+</html>

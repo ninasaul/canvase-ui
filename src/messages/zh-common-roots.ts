@@ -6,6 +6,8 @@ export const zhCommonRoots = {
   save: "保存",
   copyFailed: "复制失败",
   requestFailed: "请求失败",
+  imageLoadFailed: "图片加载失败",
+  imageRetry: "重新加载",
   dateTimePicker: {
     select: "选择日期时间",
     selectRange: "选择时间范围",

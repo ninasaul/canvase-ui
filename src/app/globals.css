@@ -1124,3 +1124,27 @@ body {
 [data-zooming] .ui-loading__shape::after {
   animation-play-state: paused;
 }
+
+/* Generation editor dialog: a taller prompt surface than the dock, with no
+   second card frame around the composer. */
+.generation-editor-dialog [role="textbox"] {
+  padding-right: 2.75rem;
+}
+
+.generation-editor-dialog .playground-composer-shell [role="textbox"] {
+  min-height: 24rem;
+  max-height: min(58vh, 36rem);
+}
+
+/* Native textarea variant of the text generation editor. */
+.generation-editor-dialog .playground-composer-shell textarea {
+  min-height: 24rem;
+  max-height: min(58vh, 36rem);
+}
+
+.generation-editor-dialog .playground-composer-shell {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}

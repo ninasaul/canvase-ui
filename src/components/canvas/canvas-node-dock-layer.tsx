@@ -1,6 +1,6 @@
 "use client";
 
-import { useStoreApi } from "@xyflow/react";
+import { useReactFlowStoreApi } from "@xyflow/react";
 import {
   useEffect,
   useRef,
@@ -8,7 +8,11 @@ import {
   type ReactNode,
 } from "react";
 import { CANVAS_GENERATION_FLOAT_SURFACE_CLASS } from "@/components/playground/playground-styles";
-import { useCanvasStore } from "@/lib/canvas/canvas-store";
+import {
+  useCanvasStore,
+  type CanvasFlowEdge,
+  type CanvasFlowNode,
+} from "@/lib/canvas/canvas-store";
 import { getNodeById, getNodeIndex } from "@/lib/canvas/canvas-node-index";
 import { canvasNodeAbsolutePosition } from "@/lib/canvas/canvas-node-position";
 
@@ -50,7 +54,8 @@ export function CanvasNodeDockLayer({
   const liveNode = useCanvasStore((state) =>
     getNodeById(state.nodes, nodeId),
   );
-  const storeApi = useStoreApi();
+  const { nodesStore, viewportStore } =
+    useReactFlowStoreApi<CanvasFlowNode, CanvasFlowEdge>();
   const dockElementRef = useRef<HTMLDivElement | null>(null);
   const liveNodeRef = useRef(liveNode);
   liveNodeRef.current = liveNode;
@@ -60,22 +65,16 @@ export function CanvasNodeDockLayer({
   // dock stays glued to a node while it is being dragged even though the canvas
   // store is only committed at drag stop.
   useEffect(() => {
-    return storeApi.subscribe((state, previous) => {
-      if (
-        state.transform === previous.transform &&
-        state.nodeLookup === previous.nodeLookup
-      ) {
-        return;
-      }
+    const update = () => {
       const element = dockElementRef.current;
       if (!element) {
         return;
       }
-      const internal = state.nodeLookup.get(nodeId);
+      const internal = nodesStore.getState().nodeLookup.get(nodeId);
       if (!internal) {
         return;
       }
-      const [viewportX, viewportY, zoom] = state.transform;
+      const [viewportX, viewportY, zoom] = viewportStore.getState().transform;
       const width =
         internal.width ?? internal.measured?.width ?? 280;
       const height =
@@ -91,14 +90,30 @@ export function CanvasNodeDockLayer({
       element.style.left = `${next.left}px`;
       element.style.top = `${next.top}px`;
       element.style.width = `${next.width}px`;
+    };
+    // v13 splits the single store: the live node geometry lives in the nodes
+    // store and pan/zoom in the viewport store, so subscribe to both.
+    const unsubscribeNodes = nodesStore.subscribe((state, previous) => {
+      if (state.nodeLookup !== previous.nodeLookup) {
+        update();
+      }
     });
-  }, [nodeId, storeApi]);
+    const unsubscribeViewport = viewportStore.subscribe((state, previous) => {
+      if (state.transform !== previous.transform) {
+        update();
+      }
+    });
+    return () => {
+      unsubscribeNodes();
+      unsubscribeViewport();
+    };
+  }, [nodeId, nodesStore, viewportStore]);
 
   if (!liveNode) {
     return null;
   }
 
-  const transform = storeApi.getState().transform;
+  const transform = viewportStore.getState().transform;
   const byId = getNodeIndex(useCanvasStore.getState().nodes);
   const absolute = canvasNodeAbsolutePosition(liveNode, byId);
   const width = liveNode.width ?? liveNode.measured?.width ?? 280;

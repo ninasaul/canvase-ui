@@ -19,7 +19,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { Scissors } from "@phosphor-icons/react";
-import { useStore, useReactFlow } from "@xyflow/react";
+import { useReactFlow, useViewportStore } from "@xyflow/react";
 import {
   edgeRoleOptions,
 } from "@/lib/canvas/canvas-edge-roles";
@@ -70,7 +70,7 @@ function CanvasEdgeCutButton({
   onLeave: () => void;
   onDelete: (event: ReactMouseEvent<HTMLButtonElement>) => void;
 }) {
-  const zoom = useStore((state) => state.transform[2]);
+  const zoom = useViewportStore((state) => state.transform[2]);
   return (
     <EdgeLabelRenderer>
       <div

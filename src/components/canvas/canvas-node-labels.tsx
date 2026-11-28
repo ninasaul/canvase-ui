@@ -12,7 +12,7 @@ import type {
   CanvasNodeType,
 } from "@/lib/tu-shared-browser";
 import { memo } from "react";
-import { useStoreApi, ViewportPortal } from "@xyflow/react";
+import { useReactFlowStoreApi, ViewportPortal } from "@xyflow/react";
 import { canvasNodeAbsolutePosition } from "@/lib/canvas/canvas-node-position";
 import { Icon } from "@/components/ui/icon";
 import { useCanvasStore } from "@/lib/canvas/canvas-store";
@@ -74,7 +74,7 @@ function typeName(type: CanvasNodeType): string {
  * the layer.
  */
 export const CanvasNodeLabels = memo(function CanvasNodeLabels() {
-  const storeApi = useStoreApi();
+  const { viewportStore } = useReactFlowStoreApi();
   const entries = useLabelEntries();
   // Absolute positions still need the live node graph (parents move children).
   const byId = getNodeIndex(useCanvasStore.getState().nodes);
@@ -93,7 +93,7 @@ export const CanvasNodeLabels = memo(function CanvasNodeLabels() {
     const startPosition = { ...node.position };
     // Read the zoom once, at pointer-down: subscribing to the transform would
     // re-render every label on each pan/zoom frame.
-    const scale = storeApi.getState().transform[2] || 1;
+    const scale = viewportStore.getState().transform[2] || 1;
     const onMove = (moveEvent: PointerEvent) => {
       setNodePosition(
         node.id,

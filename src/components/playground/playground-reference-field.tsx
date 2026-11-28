@@ -5,6 +5,7 @@ import { useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -83,7 +84,12 @@ export function PlaygroundReferenceField({
       <div className="space-y-2">
         {thumb ? (
           <div className="overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <img src={thumb} alt="" className="max-h-28 w-full object-contain" />
+            <Image
+              src={thumb}
+              alt=""
+              fit="contain"
+              className="h-28 w-full"
+            />
           </div>
         ) : null}
 

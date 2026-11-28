@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { useStoreApi } from "@xyflow/react";
+import { useReactFlowStoreApi } from "@xyflow/react";
 
 import { useViewportMotionStore } from "@/lib/canvas/viewport-motion-store";
 
@@ -19,7 +19,7 @@ export function CanvasPanningFlag({
 }: {
   surfaceRef: RefObject<HTMLDivElement | null>;
 }) {
-  const store = useStoreApi();
+  const { viewportStore } = useReactFlowStoreApi();
 
   useEffect(() => {
     const element = surfaceRef.current;
@@ -27,7 +27,7 @@ export function CanvasPanningFlag({
       return;
     }
     let panning = false;
-    let lastZoom = store.getState().transform[2];
+    let lastZoom = viewportStore.getState().transform[2];
     let motion = false;
     let idleTimer: number | null = null;
     let zoomTimer: number | null = null;
@@ -51,7 +51,7 @@ export function CanvasPanningFlag({
       }, 180);
     };
 
-    const unsubscribe = store.subscribe((state) => {
+    const unsubscribe = viewportStore.subscribe((state) => {
       const nextPanning = state.paneDragging;
       if (nextPanning) {
         markMotion();
@@ -92,7 +92,7 @@ export function CanvasPanningFlag({
       delete element.dataset.panning;
       delete element.dataset.zooming;
     };
-  }, [store, surfaceRef]);
+  }, [surfaceRef, viewportStore]);
 
   return null;
 }

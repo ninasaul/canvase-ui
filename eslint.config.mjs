@@ -11,6 +11,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/generated/**",
+    // Static, third-party browser assets (the local face-blur engine and the
+    // ONNX/mediabunny bundle for subtitle removal) are shipped verbatim.
+    "public/**",
   ]),
   {
     files: [

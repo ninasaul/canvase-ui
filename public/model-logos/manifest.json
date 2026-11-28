@@ -1,0 +1,630 @@
+{
+  "source": "https://ofox.ai/zh/models",
+  "scrapedAt": "2026-11-16T00:45:01+00:00",
+  "totalModels": 176,
+  "note": "SVGs extracted from the inline icon sprite used by the OfoxAI model list. color/ = full colour, mono/ = currentColor single-colour mark.",
+  "logos": [
+    {
+      "name": "AlibabaCloud",
+      "displayName": "Alibaba Cloud",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/AlibabaCloud.svg",
+        "mono": "mono/AlibabaCloud.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Anthropic",
+      "displayName": "Anthropic",
+      "kind": "vendor",
+      "variants": {
+        "mono": "mono/Anthropic.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Azure",
+      "displayName": "Microsoft Azure",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Azure.svg",
+        "mono": "mono/Azure.svg"
+      },
+      "usedInList": true,
+      "modelCount": 3,
+      "vendors": [
+        "microsoft"
+      ]
+    },
+    {
+      "name": "Bailian",
+      "displayName": "Alibaba Cloud Bailian",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Bailian.svg",
+        "mono": "mono/Bailian.svg"
+      },
+      "usedInList": true,
+      "modelCount": 2,
+      "vendors": [
+        "qwen"
+      ]
+    },
+    {
+      "name": "Bedrock",
+      "displayName": "Amazon Bedrock",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Bedrock.svg",
+        "mono": "mono/Bedrock.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "ByteDance",
+      "displayName": "ByteDance",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/ByteDance.svg",
+        "mono": "mono/ByteDance.svg"
+      },
+      "usedInList": true,
+      "modelCount": 1,
+      "vendors": [
+        "bytedance"
+      ]
+    },
+    {
+      "name": "Claude",
+      "displayName": "Claude",
+      "kind": "product",
+      "variants": {
+        "color": "color/Claude.svg",
+        "mono": "mono/Claude.svg"
+      },
+      "usedInList": true,
+      "modelCount": 11,
+      "vendors": [
+        "anthropic"
+      ]
+    },
+    {
+      "name": "DeepSeek",
+      "displayName": "DeepSeek",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/DeepSeek.svg",
+        "mono": "mono/DeepSeek.svg"
+      },
+      "usedInList": true,
+      "modelCount": 7,
+      "vendors": [
+        "deepseek"
+      ]
+    },
+    {
+      "name": "Doubao",
+      "displayName": "Doubao",
+      "kind": "product",
+      "variants": {
+        "color": "color/Doubao.svg",
+        "mono": "mono/Doubao.svg"
+      },
+      "usedInList": true,
+      "modelCount": 17,
+      "vendors": [
+        "volcengine"
+      ]
+    },
+    {
+      "name": "ElevenLabs",
+      "displayName": "ElevenLabs",
+      "kind": "vendor",
+      "variants": {
+        "mono": "mono/ElevenLabs.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Gemini",
+      "displayName": "Gemini",
+      "kind": "product",
+      "variants": {
+        "color": "color/Gemini.svg",
+        "mono": "mono/Gemini.svg"
+      },
+      "usedInList": true,
+      "modelCount": 28,
+      "vendors": [
+        "google"
+      ]
+    },
+    {
+      "name": "Google",
+      "displayName": "Google",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Google.svg",
+        "mono": "mono/Google.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "GoogleCloud",
+      "displayName": "Google Cloud",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/GoogleCloud.svg",
+        "mono": "mono/GoogleCloud.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Grok",
+      "displayName": "Grok",
+      "kind": "product",
+      "variants": {
+        "mono": "mono/Grok.svg"
+      },
+      "usedInList": true,
+      "modelCount": 6,
+      "vendors": [
+        "x-ai"
+      ]
+    },
+    {
+      "name": "Hailuo",
+      "displayName": "Hailuo",
+      "kind": "product",
+      "variants": {
+        "color": "color/Hailuo.svg",
+        "mono": "mono/Hailuo.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Jimeng",
+      "displayName": "Jimeng",
+      "kind": "product",
+      "variants": {
+        "color": "color/Jimeng.svg",
+        "mono": "mono/Jimeng.svg"
+      },
+      "usedInList": true,
+      "modelCount": 3,
+      "vendors": [
+        "bytedance"
+      ]
+    },
+    {
+      "name": "Jina",
+      "displayName": "Jina",
+      "kind": "vendor",
+      "variants": {
+        "mono": "mono/Jina.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Kimi",
+      "displayName": "Kimi",
+      "kind": "product",
+      "variants": {
+        "color": "color/Kimi.svg",
+        "mono": "mono/Kimi.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Kling",
+      "displayName": "Kling",
+      "kind": "product",
+      "variants": {
+        "color": "color/Kling.svg",
+        "mono": "mono/Kling.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Meta",
+      "displayName": "Meta",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Meta.svg",
+        "mono": "mono/Meta.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Minimax",
+      "displayName": "MiniMax",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Minimax.svg",
+        "mono": "mono/Minimax.svg"
+      },
+      "usedInList": true,
+      "modelCount": 11,
+      "vendors": [
+        "minimax"
+      ]
+    },
+    {
+      "name": "Moonshot",
+      "displayName": "Moonshot AI",
+      "kind": "vendor",
+      "variants": {
+        "mono": "mono/Moonshot.svg"
+      },
+      "usedInList": true,
+      "modelCount": 6,
+      "vendors": [
+        "moonshotai"
+      ]
+    },
+    {
+      "name": "Novita",
+      "displayName": "Novita",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Novita.svg",
+        "mono": "mono/Novita.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "OpenAI",
+      "displayName": "OpenAI",
+      "kind": "vendor",
+      "variants": {
+        "mono": "mono/OpenAI.svg"
+      },
+      "usedInList": true,
+      "modelCount": 37,
+      "vendors": [
+        "elevenlabs",
+        "openai",
+        "typesafe"
+      ]
+    },
+    {
+      "name": "Qwen",
+      "displayName": "Qwen",
+      "kind": "product",
+      "variants": {
+        "color": "color/Qwen.svg",
+        "mono": "mono/Qwen.svg"
+      },
+      "usedInList": true,
+      "modelCount": 32,
+      "vendors": [
+        "alibaba",
+        "qwen"
+      ]
+    },
+    {
+      "name": "Sora",
+      "displayName": "Sora",
+      "kind": "product",
+      "variants": {
+        "color": "color/Sora.svg",
+        "mono": "mono/Sora.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "VertexAI",
+      "displayName": "Vertex AI",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/VertexAI.svg",
+        "mono": "mono/VertexAI.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Volcengine",
+      "displayName": "Volcengine",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Volcengine.svg",
+        "mono": "mono/Volcengine.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "XAI",
+      "displayName": "xAI",
+      "kind": "vendor",
+      "variants": {
+        "mono": "mono/XAI.svg"
+      },
+      "usedInList": false
+    },
+    {
+      "name": "Zhipu",
+      "displayName": "Zhipu AI",
+      "kind": "vendor",
+      "variants": {
+        "color": "color/Zhipu.svg",
+        "mono": "mono/Zhipu.svg"
+      },
+      "usedInList": true,
+      "modelCount": 12,
+      "vendors": [
+        "z-ai"
+      ]
+    }
+  ],
+  "vendors": [
+    {
+      "slug": "openai",
+      "name": "OpenAI",
+      "modelCount": 34,
+      "logo": "mono/OpenAI.svg"
+    },
+    {
+      "slug": "google",
+      "name": "Google",
+      "modelCount": 28,
+      "logo": "color/Gemini.svg"
+    },
+    {
+      "slug": "qwen",
+      "name": "Qwen",
+      "modelCount": 28,
+      "logo": "color/Qwen.svg"
+    },
+    {
+      "slug": "volcengine",
+      "name": "Volcengine",
+      "modelCount": 17,
+      "logo": "color/Doubao.svg"
+    },
+    {
+      "slug": "z-ai",
+      "name": "Zhipu AI (Z.ai)",
+      "modelCount": 12,
+      "logo": "color/Zhipu.svg"
+    },
+    {
+      "slug": "anthropic",
+      "name": "Anthropic",
+      "modelCount": 11,
+      "logo": "color/Claude.svg"
+    },
+    {
+      "slug": "minimax",
+      "name": "MiniMax",
+      "modelCount": 11,
+      "logo": "color/Minimax.svg"
+    },
+    {
+      "slug": "deepseek",
+      "name": "DeepSeek",
+      "modelCount": 7,
+      "logo": "color/DeepSeek.svg"
+    },
+    {
+      "slug": "x-ai",
+      "name": "xAI",
+      "modelCount": 6,
+      "logo": "mono/Grok.svg"
+    },
+    {
+      "slug": "moonshotai",
+      "name": "Moonshot AI",
+      "modelCount": 6,
+      "logo": "mono/Moonshot.svg"
+    },
+    {
+      "slug": "alibaba",
+      "name": "Alibaba",
+      "modelCount": 6,
+      "logo": "color/Qwen.svg"
+    },
+    {
+      "slug": "bytedance",
+      "name": "ByteDance",
+      "modelCount": 4,
+      "logo": "color/Jimeng.svg"
+    },
+    {
+      "slug": "microsoft",
+      "name": "Microsoft",
+      "modelCount": 3,
+      "logo": "color/Azure.svg"
+    },
+    {
+      "slug": "elevenlabs",
+      "name": "ElevenLabs",
+      "modelCount": 2,
+      "logo": "mono/OpenAI.svg"
+    },
+    {
+      "slug": "typesafe",
+      "name": "TypeSafe",
+      "modelCount": 1,
+      "logo": "mono/OpenAI.svg"
+    }
+  ],
+  "models": {
+    "/zh/models/openai/gpt-6-astra": "OpenAI-mono",
+    "/zh/models/x-ai/grok-4.7": "Grok-mono",
+    "/zh/models/google/gemini-3.8-flash": "Gemini-color",
+    "/zh/models/anthropic/claude-opus-5.5": "Claude-color",
+    "/zh/models/z-ai/glm-5.3": "Zhipu-color",
+    "/zh/models/bytedance/seedance-2.5": "ByteDance-color",
+    "/zh/models/google/gemini-4-hydrogen": "Gemini-color",
+    "/zh/models/anthropic/claude-fable-5.2": "Claude-color",
+    "/zh/models/volcengine/doubao-seedream-5.5": "Doubao-color",
+    "/zh/models/openai/gpt-image-2.6-flare": "OpenAI-mono",
+    "/zh/models/openai/gpt-image-2.6-sunburst": "OpenAI-mono",
+    "/zh/models/openai/gpt-6.1-terra": "OpenAI-mono",
+    "/zh/models/moonshotai/kimi-k3.1-pro": "Moonshot-mono",
+    "/zh/models/deepseek/deepseek-v4.1-flash-1017": "DeepSeek-color",
+    "/zh/models/google/gemini-4-argon": "Gemini-color",
+    "/zh/models/anthropic/claude-haiku-5.5": "Claude-color",
+    "/zh/models/google/gemini-nano-banana-2.1": "Gemini-color",
+    "/zh/models/openai/gpt-6.1-sol": "OpenAI-mono",
+    "/zh/models/anthropic/claude-sonnet-5.5": "Claude-color",
+    "/zh/models/typesafe/jev-latest": "OpenAI-mono",
+    "/zh/models/openai/gpt-6-luna": "OpenAI-mono",
+    "/zh/models/openai/gpt-6-sol": "OpenAI-mono",
+    "/zh/models/volcengine/doubao-seedream-5.0-flash": "Doubao-color",
+    "/zh/models/deepseek/deepseek-v4.1-flash": "DeepSeek-color",
+    "/zh/models/openai/gpt-image-2.5-flare": "OpenAI-mono",
+    "/zh/models/openai/gpt-image-2.5-sunburst": "OpenAI-mono",
+    "/zh/models/qwen/qwen3.8-max-0902": "Qwen-color",
+    "/zh/models/anthropic/claude-fable-5.1": "Claude-color",
+    "/zh/models/z-ai/glm-5.3-flash": "Zhipu-color",
+    "/zh/models/z-ai/glm-5.3-flashx": "Zhipu-color",
+    "/zh/models/qwen/qwen3.8-flash": "Qwen-color",
+    "/zh/models/alibaba/wan-3.0": "Qwen-color",
+    "/zh/models/alibaba/wan-3.0-prime": "Qwen-color",
+    "/zh/models/qwen/qwen3.8-27b": "Qwen-color",
+    "/zh/models/deepseek/deepseek-v4-pro-0813": "DeepSeek-color",
+    "/zh/models/google/gemini-3.7-flash": "Gemini-color",
+    "/zh/models/x-ai/grok-4.6": "Grok-mono",
+    "/zh/models/qwen/qwen-image-3.0": "Bailian-color",
+    "/zh/models/qwen/qwen-image-3.0-pro": "Bailian-color",
+    "/zh/models/qwen/qwen3.8-max": "Qwen-color",
+    "/zh/models/deepseek/deepseek-v4-flash-0731": "DeepSeek-color",
+    "/zh/models/minimax/hailuo-3": "Minimax-color",
+    "/zh/models/minimax/hailuo-3-max": "Minimax-color",
+    "/zh/models/openai/gpt-transcribe": "OpenAI-mono",
+    "/zh/models/anthropic/claude-opus-5": "Claude-color",
+    "/zh/models/google/gemini-3.5-flash-lite": "Gemini-color",
+    "/zh/models/google/gemini-3.6-flash": "Gemini-color",
+    "/zh/models/moonshotai/kimi-k3": "Moonshot-mono",
+    "/zh/models/openai/gpt-5.6-luna": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.6-sol": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.6-terra": "OpenAI-mono",
+    "/zh/models/volcengine/doubao-seedream-5.0-pro": "Doubao-color",
+    "/zh/models/x-ai/grok-4.5": "Grok-mono",
+    "/zh/models/anthropic/claude-sonnet-5": "Claude-color",
+    "/zh/models/google/gemini-3.1-flash-lite-image": "Gemini-color",
+    "/zh/models/alibaba/happyhorse-1.0": "Qwen-color",
+    "/zh/models/alibaba/happyhorse-1.1": "Qwen-color",
+    "/zh/models/volcengine/doubao-seed-2.1-pro": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-2.1-turbo": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-character": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-evolving": "Doubao-color",
+    "/zh/models/microsoft/mai-image-2.5-pro": "Azure-color",
+    "/zh/models/google/gemini-3-pro-image": "Gemini-color",
+    "/zh/models/google/gemini-3.1-flash-image": "Gemini-color",
+    "/zh/models/z-ai/glm-5.2": "Zhipu-color",
+    "/zh/models/bytedance/seedance-2.0-mini": "Jimeng-color",
+    "/zh/models/moonshotai/kimi-k2.7-code": "Moonshot-mono",
+    "/zh/models/moonshotai/kimi-k2.7-code-highspeed": "Moonshot-mono",
+    "/zh/models/anthropic/claude-fable-5": "Claude-color",
+    "/zh/models/microsoft/mai-image-2.5": "Azure-color",
+    "/zh/models/microsoft/mai-image-2.5-flash": "Azure-color",
+    "/zh/models/minimax/minimax-m3": "Minimax-color",
+    "/zh/models/qwen/qwen3.7-plus": "Qwen-color",
+    "/zh/models/anthropic/claude-opus-4.8": "Claude-color",
+    "/zh/models/qwen/qwen3.7-max": "Qwen-color",
+    "/zh/models/google/gemini-3.5-flash": "Gemini-color",
+    "/zh/models/google/gemini-3.1-flash-lite": "Gemini-color",
+    "/zh/models/x-ai/grok-4.3": "Grok-mono",
+    "/zh/models/openai/gpt-5.5": "OpenAI-mono",
+    "/zh/models/deepseek/deepseek-v4-flash-0423": "DeepSeek-color",
+    "/zh/models/deepseek/deepseek-v4-pro-0423": "DeepSeek-color",
+    "/zh/models/qwen/qwen3.6-27b": "Qwen-color",
+    "/zh/models/moonshotai/kimi-k2.6": "Moonshot-mono",
+    "/zh/models/openai/gpt-image-2": "OpenAI-mono",
+    "/zh/models/qwen/qwen3.6-max-preview": "Qwen-color",
+    "/zh/models/anthropic/claude-opus-4.7": "Claude-color",
+    "/zh/models/qwen/qwen3.6-flash": "Qwen-color",
+    "/zh/models/alibaba/wan-2.7": "Qwen-color",
+    "/zh/models/bytedance/seedance-2.0": "Jimeng-color",
+    "/zh/models/bytedance/seedance-2.0-fast": "Jimeng-color",
+    "/zh/models/qwen/qwen3.6-plus": "Qwen-color",
+    "/zh/models/z-ai/glm-5v-turbo": "Zhipu-color",
+    "/zh/models/x-ai/grok-4.20": "Grok-mono",
+    "/zh/models/alibaba/wan-2.6": "Qwen-color",
+    "/zh/models/z-ai/glm-5.1": "Zhipu-color",
+    "/zh/models/minimax/minimax-m2.7": "Minimax-color",
+    "/zh/models/minimax/minimax-m2.7-highspeed": "Minimax-color",
+    "/zh/models/openai/gpt-5.4-mini": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.4-nano": "OpenAI-mono",
+    "/zh/models/z-ai/glm-5-turbo": "Zhipu-color",
+    "/zh/models/google/gemini-embedding-2-preview": "Gemini-color",
+    "/zh/models/openai/gpt-5.4": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.4-pro": "OpenAI-mono",
+    "/zh/models/google/gemini-3.1-flash-image-preview": "Gemini-color",
+    "/zh/models/google/gemini-3.1-flash-lite-preview": "Gemini-color",
+    "/zh/models/openai/gpt-5.3-codex": "OpenAI-mono",
+    "/zh/models/qwen/qwen3.5-122b-a10b": "Qwen-color",
+    "/zh/models/qwen/qwen3.5-27b": "Qwen-color",
+    "/zh/models/qwen/qwen3.5-35b-a3b": "Qwen-color",
+    "/zh/models/qwen/qwen3.5-397b-a17b": "Qwen-color",
+    "/zh/models/qwen/qwen3.5-flash": "Qwen-color",
+    "/zh/models/google/gemini-3.1-pro-preview": "Gemini-color",
+    "/zh/models/qwen/qwen3-coder-next": "Qwen-color",
+    "/zh/models/anthropic/claude-sonnet-4.6": "Claude-color",
+    "/zh/models/qwen/qwen3.5-plus": "Qwen-color",
+    "/zh/models/volcengine/doubao-seed-2.0-code": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-2.0-lite": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-2.0-mini": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-2.0-pro": "Doubao-color",
+    "/zh/models/minimax/minimax-m2.5": "Minimax-color",
+    "/zh/models/minimax/minimax-m2.5-lightning": "Minimax-color",
+    "/zh/models/z-ai/glm-5": "Zhipu-color",
+    "/zh/models/volcengine/doubao-seedream-5.0-lite": "Doubao-color",
+    "/zh/models/moonshotai/kimi-k2.5": "Moonshot-mono",
+    "/zh/models/minimax/m2-her": "Minimax-color",
+    "/zh/models/qwen/qwen3-max": "Qwen-color",
+    "/zh/models/z-ai/glm-4.7-flash%3Afree": "Zhipu-color",
+    "/zh/models/z-ai/glm-4.7-flashx": "Zhipu-color",
+    "/zh/models/openai/gpt-5.2-codex": "OpenAI-mono",
+    "/zh/models/volcengine/doubao-seed-1-8": "Doubao-color",
+    "/zh/models/minimax/minimax-m2.1": "Minimax-color",
+    "/zh/models/minimax/minimax-m2.1-lightning": "Minimax-color",
+    "/zh/models/z-ai/glm-4.7": "Zhipu-color",
+    "/zh/models/google/gemini-3-flash-preview": "Gemini-color",
+    "/zh/models/openai/gpt-image-1.5": "OpenAI-mono",
+    "/zh/models/openai/gpt-4o-mini-transcribe": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.2": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.1-codex-max": "OpenAI-mono",
+    "/zh/models/deepseek/deepseek-v3.2": "DeepSeek-color",
+    "/zh/models/qwen/qwen-plus": "Qwen-color",
+    "/zh/models/volcengine/doubao-seedream-4.5": "Doubao-color",
+    "/zh/models/google/gemini-3-pro-image-preview": "Gemini-color",
+    "/zh/models/x-ai/grok-4.1-fast": "Grok-mono",
+    "/zh/models/openai/gpt-5.1": "OpenAI-mono",
+    "/zh/models/openai/gpt-5.1-codex-mini": "OpenAI-mono",
+    "/zh/models/openai/text-embedding-3-large": "OpenAI-mono",
+    "/zh/models/openai/text-embedding-3-small": "OpenAI-mono",
+    "/zh/models/minimax/minimax-m2": "Minimax-color",
+    "/zh/models/openai/gpt-4o-transcribe-diarize": "OpenAI-mono",
+    "/zh/models/volcengine/doubao-seed-1-6": "Doubao-color",
+    "/zh/models/google/gemini-2.5-flash-image": "Gemini-color",
+    "/zh/models/z-ai/glm-4.6": "Zhipu-color",
+    "/zh/models/qwen/qwen3-coder-plus": "Qwen-color",
+    "/zh/models/volcengine/doubao-seed-1-6-flash": "Doubao-color",
+    "/zh/models/volcengine/doubao-seed-1-6-vision": "Doubao-color",
+    "/zh/models/qwen/qwen-vl-max": "Qwen-color",
+    "/zh/models/openai/gpt-5": "OpenAI-mono",
+    "/zh/models/openai/gpt-5-mini": "OpenAI-mono",
+    "/zh/models/openai/gpt-5-nano": "OpenAI-mono",
+    "/zh/models/qwen/qwen3-coder-flash": "Qwen-color",
+    "/zh/models/qwen/qwen-flash": "Qwen-color",
+    "/zh/models/google/gemini-2.5-flash-lite": "Gemini-color",
+    "/zh/models/qwen/qwen-turbo": "Qwen-color",
+    "/zh/models/google/gemini-2.5-flash": "Gemini-color",
+    "/zh/models/google/gemini-2.5-pro": "Gemini-color",
+    "/zh/models/qwen/qwen-max": "Qwen-color",
+    "/zh/models/qwen/text-embedding-v4": "Qwen-color",
+    "/zh/models/openai/gpt-4o": "OpenAI-mono",
+    "/zh/models/elevenlabs/eleven_v4": "OpenAI-mono",
+    "/zh/models/elevenlabs/scribe_v2": "OpenAI-mono",
+    "/zh/models/google/gemini-2.5-flash-lite-preview-tts": "Gemini-color",
+    "/zh/models/google/gemini-2.5-flash-tts": "Gemini-color",
+    "/zh/models/google/gemini-2.5-pro-tts": "Gemini-color",
+    "/zh/models/google/gemini-3.1-flash-tts-preview": "Gemini-color",
+    "/zh/models/google/gemini-3.8-flash-lite-tts": "Gemini-color",
+    "/zh/models/google/gemini-3.8-flash-tts": "Gemini-color"
+  }
+}
