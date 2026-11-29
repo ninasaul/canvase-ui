@@ -166,6 +166,7 @@ type UiMessage =
       tool: string;
       summary: string;
       details?: Record<string, unknown>;
+      allowSession?: boolean;
       status: "pending" | "allowed" | "denied";
       scope?: "once" | "session";
     }
@@ -828,6 +829,11 @@ function ApprovalCard({
               </div>
             );
           })()}
+          {item.allowSession === false ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-amber-700/80 dark:text-amber-300/70">
+              {messages.canvas.agentChatApprovalSingleUse}
+            </p>
+          ) : null}
           {pending ? (
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <Button
@@ -838,14 +844,16 @@ function ApprovalCard({
               >
                 {messages.canvas.agentChatApprovalOnce}
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => onDecide("allow_session")}
-              >
-                {messages.canvas.agentChatApprovalSession}
-              </Button>
+              {item.allowSession !== false ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onDecide("allow_session")}
+                >
+                  {messages.canvas.agentChatApprovalSession}
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 size="sm"
@@ -1638,6 +1646,7 @@ function CanvasAgentChatPanelInner({
             tool: event.tool,
             summary: event.summary,
             details: event.details,
+            allowSession: event.allowSession !== false,
             status: "pending" as const,
           },
         ]);

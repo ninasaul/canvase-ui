@@ -2,7 +2,13 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { jsonError, jsonOk } from "@/lib/api";
 import { resolveCanvasCoverFields } from "@/lib/canvas/canvas-thumbnail";
-import { createEmptyCanvasGraph, isCanvasGraph } from "@/lib/canvas/graph";
+import {
+  CanvasGraphValidationError,
+  createEmptyCanvasGraph,
+  isCanvasGraph,
+  parseCanvasGraph,
+  type CanvasGraph,
+} from "@/lib/canvas/graph";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
@@ -110,15 +116,17 @@ export async function POST(request: Request) {
     return jsonError("Invalid request body", 400);
   }
 
-  const graph =
-    parsed.data.graph !== undefined
-      ? isCanvasGraph(parsed.data.graph)
-        ? parsed.data.graph
-        : null
-      : createEmptyCanvasGraph();
-
-  if (!graph) {
-    return jsonError("Invalid canvas graph", 400);
+  let graph: CanvasGraph;
+  try {
+    graph =
+      parsed.data.graph !== undefined
+        ? parseCanvasGraph(parsed.data.graph)
+        : createEmptyCanvasGraph();
+  } catch (error) {
+    if (error instanceof CanvasGraphValidationError) {
+      return jsonError(error.message, 400);
+    }
+    throw error;
   }
 
   const canvas = await prisma.canvas.create({

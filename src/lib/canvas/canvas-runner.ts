@@ -647,8 +647,7 @@ export async function runCanvasVideoNode(options: {
 }
 
 /** Keeps the last few results so a regeneration can be undone. */
-// Kept small on purpose: the graph has a 512 KB write budget and every
-// node carries its own list.
+// Kept small on purpose: every node carries its own list.
 const MAX_NODE_HISTORY = 10;
 
 function appendNodeHistory(

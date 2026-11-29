@@ -156,12 +156,13 @@ Agents can edit and run a single canvas through scoped tokens.
 | Runs | Server-side DAG via `canvas_run` / status / cancel; editor polls active runs for node overlays |
 | Grouping | `canvas_group_nodes` / `canvas_ungroup`; node summaries expose `parentId` + group `childIds` |
 | Params | `canvas_generation_options` lists model-allowed values; `canvas_update_node` merges `data.params` |
+| Preflight | `canvas_preflight` lists exact run targets, overwrite warnings, missing generation config and active-run blockers before spending credits |
 
 Agent chat turns are persisted server-side (`canvas_chat_message`, append-only, last 400 per canvas) so history survives reloads and devices. Messages carry a `sessionId`: **New conversation** starts a fresh model context, while earlier sessions stay visible in the same timeline behind a divider. The editor keeps a local cache for instant paint; the server transcript wins when available. `GET/DELETE /api/canvases/[id]/chat` reads or clears it.
 
 ### Agent approvals
 
-Read and ordinary edit tools run automatically (they are undoable). Tools that cost money or delete in bulk do not: `canvas_run` and `canvas_delete_nodes` with more than five ids block the turn and emit an `approval_request` over the chat stream. The browser answers through `POST /api/agent/approvals/[id]` with `allow_once`, `allow_session` (30 minute grant for that conversation) or `deny`; a denial is fed back to the model as a tool result so it can propose a smaller step. Pending approvals and their session grants are shared through Redis (`canvase:approval:<id>` + a `canvase:approval:decision` pub/sub channel), so any instance can answer a turn running elsewhere. Without `REDIS_URL` both fall back to process-local state, which only works for a single instance.
+Read and ordinary edit tools run automatically (they are undoable). Tools that cost money or delete in bulk do not: `canvas_run` and `canvas_delete_nodes` with more than five ids block the turn and emit an `approval_request` over the chat stream. The browser answers through `POST /api/agent/approvals/[id]` with `allow_once`, `allow_session` (30 minute grant for that conversation; available for bulk deletes, never for paid runs) or `deny`; a denial is fed back to the model as a tool result so it can propose a smaller step. Every `canvas_run` is single-use: the confirmation only covers the exact plan shown, and any change to targets or parameters requires a new yes. MCP clients get the same gate through `elicitation/create` (see `packages/canvase-mcp`). Pending approvals and their session grants are shared through Redis (`canvase:approval:<id>` + a `canvase:approval:decision` pub/sub channel), so any instance can answer a turn running elsewhere. Without `REDIS_URL` both fall back to process-local state, which only works for a single instance.
 
 ### Memory compaction
 
@@ -169,7 +170,7 @@ Long conversations are folded rather than truncated: before a turn whose transcr
 
 ### Large canvases
 
-Big graphs stay interactive (verified on a 164-node / 203-edge canvas):
+Big graphs stay interactive (verified on a 164-node / 203-edge canvas). The canvas has no node, edge or serialized-data cap:
 
 - edge flow animation is capped at 80 edges — each animated edge repaints every frame
 - level of detail: below 35% zoom node media stops mounting and text renders as a static preview; edge role labels only mount above 50% zoom. Both switch on gesture end, not per frame
@@ -224,7 +225,7 @@ tags: canvas, graph
 
 Folder names must match `^[a-z0-9][a-z0-9._-]*$`. Reads are confined to the skill folder
 (no `..`, no absolute paths, text files only, 256 KB per file). Calls are audited in
-`canvas_command_log`. Four skills ship built in (`canvas-graph-workflow`, `storyboard-from-script`, `character-sheet`, `image-to-video`); browse them in **Settings → Skills**, or type `/` in the composer to pick one and run it immediately. Drop in a folder with a `SKILL.md` — no restart needed (5s cache).
+`canvas_command_log`. Ten skills ship built in (`canvas-graph-workflow`, `storyboard-from-script`, `character-sheet`, `location-sheet`, `prop-and-state`, `look-development`, `image-to-video`, `novel-to-script`, `episode-pipeline`, `canvas-consistency-review`); browse them in **Settings → Skills**, or type `/` in the composer to pick one and run it immediately. Drop in a folder with a `SKILL.md` — no restart needed (5s cache).
 
 ## Scripts
 
@@ -234,10 +235,13 @@ Folder names must match `^[a-z0-9][a-z0-9._-]*$`. Reads are confined to the skil
 | `pnpm dev:app` / `pnpm dev:worker` | Run just one side of the dev stack |
 | `pnpm build` / `pnpm start` | Production build and server |
 | `pnpm lint` | ESLint |
+| `pnpm eval:skills-routing` | Skill routing evaluation (fixed cases; dry-run with `-- --dry-run`) |
+| `pnpm test` | Node test suites (canvas + MCP protocol) |
 | `pnpm db:migrate` | Create / apply Prisma migrations |
 | `pnpm db:studio` | Prisma Studio |
 | `pnpm worker` / `pnpm worker:dev` | Asset thumbnail worker (requires Redis) |
 | `pnpm --filter @canvase/mcp start` | stdio MCP server (needs `CANVASE_*` env; see package README) |
+| `pnpm --filter @canvase/mcp test` | MCP protocol tests against a mock tool gateway |
 
 ## What this repo is
 

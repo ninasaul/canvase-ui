@@ -391,6 +391,7 @@ export type CanvasAgentChatSseEvent =
       tool: string;
       summary: string;
       details?: Record<string, unknown>;
+      allowSession?: boolean;
     }
   | { type: "approval_resolved"; id: string; decision: string }
   | { type: "steer_applied"; id: string; text: string }

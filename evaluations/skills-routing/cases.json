@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "ep-01",
+      "prompt": "把第 1 集从剧本做成图片和视频，整集统筹到画布上",
+      "expected": "episode-pipeline",
+      "accept": [],
+      "note": "end-to-end episode"
+    },
+    {
+      "id": "ep-02",
+      "prompt": "这一集 60 秒，帮我拆节拍、建图，再给每个镜头出视频",
+      "expected": "episode-pipeline",
+      "accept": [],
+      "note": "episode orchestration, not only shots"
+    },
+    {
+      "id": "ep-03",
+      "prompt": "从这段餐厅戏到整集短剧的节点链，角色要跨镜保持同一套衣服",
+      "expected": "episode-pipeline",
+      "accept": [],
+      "note": "continuity + episode chain"
+    },
+    {
+      "id": "sb-01",
+      "prompt": "把这段剧本拆成 8 个分镜，只要分镜和首帧提示词",
+      "expected": "storyboard-from-script",
+      "accept": [],
+      "note": "explicitly only storyboard"
+    },
+    {
+      "id": "sb-02",
+      "prompt": "设计这场的镜头表，帮我拆镜头，不用生成视频",
+      "expected": "storyboard-from-script",
+      "accept": [],
+      "note": "shot table only"
+    },
+    {
+      "id": "sb-03",
+      "prompt": "给这一段做一个故事板，按景别和机位排好",
+      "expected": "storyboard-from-script",
+      "accept": [],
+      "note": "storyboard vocabulary"
+    },
+    {
+      "id": "ch-01",
+      "prompt": "给女主做三视图和角色设定图，人物要一致",
+      "expected": "character-sheet",
+      "accept": [],
+      "note": "character sheet"
+    },
+    {
+      "id": "ch-02",
+      "prompt": "做一个角色锚点：正面半身像加正侧背三视图",
+      "expected": "character-sheet",
+      "accept": [],
+      "note": "anchor + turnaround"
+    },
+    {
+      "id": "ch-03",
+      "prompt": "把阿澈这个人物做成角色卡，附形象参考和细节特写",
+      "expected": "character-sheet",
+      "accept": [],
+      "note": "character identity assets"
+    },
+    {
+      "id": "iv-01",
+      "prompt": "让这张图动起来，5 秒，镜头缓慢推近",
+      "expected": "image-to-video",
+      "accept": [],
+      "note": "image to video"
+    },
+    {
+      "id": "iv-02",
+      "prompt": "图生视频，拿这张当首帧，人物眨一下眼",
+      "expected": "image-to-video",
+      "accept": [],
+      "note": "first-frame animation"
+    },
+    {
+      "id": "iv-03",
+      "prompt": "给这个图片节点加运镜，做成 4 秒短视频",
+      "expected": "image-to-video",
+      "accept": [],
+      "note": "motion prompt"
+    },
+    {
+      "id": "rv-01",
+      "prompt": "审一下这集，人物有没有崩，S03 的外套和 S01 是否一致",
+      "expected": "canvas-consistency-review",
+      "accept": [],
+      "note": "consistency review"
+    },
+    {
+      "id": "rv-02",
+      "prompt": "跑图前帮我检查分镜、提示词和连线，只出报告不要改图",
+      "expected": "canvas-consistency-review",
+      "accept": [],
+      "note": "read-only review"
+    },
+    {
+      "id": "rv-03",
+      "prompt": "检查这集的镜头覆盖和总时长，有没有漏掉的 beat",
+      "expected": "canvas-consistency-review",
+      "accept": [],
+      "note": "coverage review"
+    },
+    {
+      "id": "gw-01",
+      "prompt": "把文本节点接到图片节点，再接视频节点，告诉我用什么连线角色",
+      "expected": "canvas-graph-workflow",
+      "accept": [],
+      "note": "graph wiring"
+    },
+    {
+      "id": "gw-02",
+      "prompt": "怎么给一个视频节点绑定首帧参考图？版本冲突后怎么改",
+      "expected": "canvas-graph-workflow",
+      "accept": [],
+      "note": "edge roles + version discipline"
+    },
+    {
+      "id": "gw-03",
+      "prompt": "多个参考图怎么连到一个图片节点，哪些角色合法",
+      "expected": "canvas-graph-workflow",
+      "accept": [],
+      "note": "reference rules"
+    },
+    {
+      "id": "lk-01",
+      "prompt": "先定一下这部的画风，出几张风格帧对比",
+      "expected": "look-development",
+      "accept": [],
+      "note": "look development direction"
+    },
+    {
+      "id": "lk-02",
+      "prompt": "做 Look Development，我想要两个可比较的视觉方向",
+      "expected": "look-development",
+      "accept": [],
+      "note": "comparable style frames"
+    },
+    {
+      "id": "lk-03",
+      "prompt": "这个风格锚点适不适合夜戏，帮我做风格测试帧",
+      "expected": "look-development",
+      "accept": [],
+      "note": "style test against a scene"
+    },
+    {
+      "id": "lc-01",
+      "prompt": "给老周面馆做场景设定，门口、柜台、客座方位要固定",
+      "expected": "location-sheet",
+      "accept": [],
+      "note": "location geography"
+    },
+    {
+      "id": "lc-02",
+      "prompt": "这个地点做几张可复用的场景参考图，含白天和夜雨",
+      "expected": "location-sheet",
+      "accept": [],
+      "note": "location views + states"
+    },
+    {
+      "id": "lc-03",
+      "prompt": "场景一致性有问题，帮我定空间方位和固定锚点",
+      "expected": "location-sheet",
+      "accept": [],
+      "note": "location continuity"
+    },
+    {
+      "id": "pr-01",
+      "prompt": "给这只铁皮匣做道具设定和状态变体",
+      "expected": "prop-and-state",
+      "accept": [],
+      "note": "prop identity + state"
+    },
+    {
+      "id": "pr-02",
+      "prompt": "关键道具要跨镜传递，做一张道具参考图和持有链",
+      "expected": "prop-and-state",
+      "accept": [],
+      "note": "prop custody"
+    },
+    {
+      "id": "pr-03",
+      "prompt": "道具上的文字要能读出来，帮我定文字政策和内容物",
+      "expected": "prop-and-state",
+      "accept": [],
+      "note": "text/contents/knowledge"
+    },
+    {
+      "id": "nv-01",
+      "prompt": "把这篇小说改成短剧，先写第一集剧本",
+      "expected": "novel-to-script",
+      "accept": [],
+      "note": "novel to script"
+    },
+    {
+      "id": "nv-02",
+      "prompt": "这本网文怎么分集，帮我做分集地图和第一集",
+      "expected": "novel-to-script",
+      "accept": [],
+      "note": "adaptation map + episode"
+    },
+    {
+      "id": "nv-03",
+      "prompt": "从小说提取人物和主线，写成可拍的剧本",
+      "expected": "novel-to-script",
+      "accept": [],
+      "note": "script from source"
+    },
+    {
+      "id": "no-01",
+      "prompt": "画布上一共有多少个节点？",
+      "expected": null,
+      "accept": [],
+      "note": "simple read, no skill"
+    },
+    {
+      "id": "no-02",
+      "prompt": "把画布标题改成《测试》",
+      "expected": null,
+      "accept": [],
+      "note": "simple edit, no skill"
+    },
+    {
+      "id": "no-03",
+      "prompt": "现在选中的是哪个节点？",
+      "expected": null,
+      "accept": [],
+      "note": "simple read, no skill"
+    },
+    {
+      "id": "amb-01",
+      "prompt": "把第 1 集拆成 6 个分镜并直接出图",
+      "expected": "storyboard-from-script",
+      "accept": [
+        "episode-pipeline"
+      ],
+      "note": "shots + images can be either; no videos"
+    },
+    {
+      "id": "amb-02",
+      "prompt": "检查这集，发现问题直接帮我改",
+      "expected": "canvas-consistency-review",
+      "accept": [],
+      "note": "review owns findings; fixes go back to the owning skill"
+    },
+    {
+      "id": "amb-03",
+      "prompt": "把小说第一集直接做成图片和视频",
+      "expected": "episode-pipeline",
+      "accept": [
+        "novel-to-script"
+      ],
+      "note": "media request; may need adaptation first"
+    }
+  ]
+}

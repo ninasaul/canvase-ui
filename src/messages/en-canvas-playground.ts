@@ -76,6 +76,7 @@ export const enCanvasPlaygroundMessages = {
     agentChatApprovalTitle: "Confirmation needed",
     agentChatApprovalOnce: "Allow once",
     agentChatApprovalSession: "Allow for this session",
+    agentChatApprovalSingleUse: "This confirmation covers only the run above; changing targets, parameters, or the canvas requires a new confirmation.",
     agentChatApprovalDeny: "Deny",
     agentChatApprovalAllowedOnce: "Allowed (once)",
     agentChatApprovalAllowedSession: "Allowed for this session",

@@ -2,7 +2,11 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { jsonError, jsonOk } from "@/lib/api";
 import { getOwnedActiveCanvas } from "@/lib/canvas/apply-canvas-graph-update";
-import { isCanvasGraph, parseCanvasGraph } from "@/lib/canvas/graph";
+import {
+  CanvasGraphValidationError,
+  parseCanvasGraph,
+  type CanvasGraph,
+} from "@/lib/canvas/graph";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
@@ -47,9 +51,15 @@ export async function POST(request: Request, context: RouteContext) {
     return jsonError("Invalid request body", 400);
   }
 
-  const graph = isCanvasGraph(source.graph)
-    ? parseCanvasGraph(source.graph)
-    : source.graph;
+  let graph: CanvasGraph;
+  try {
+    graph = parseCanvasGraph(source.graph);
+  } catch (error) {
+    if (error instanceof CanvasGraphValidationError) {
+      return jsonError(error.message, 400);
+    }
+    throw error;
+  }
 
   const created = await prisma.canvas.create({
     data: {

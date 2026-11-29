@@ -66,6 +66,7 @@ import { useCanvasInteractionStore } from "@/lib/canvas/canvas-interaction-store
 import { useCanvasTransientStore } from "@/lib/canvas/canvas-transient-store";
 import { syncCanvasEdgeSelection } from "@/lib/canvas/canvas-edge-highlight-store";
 import { useCanvasHelperLinesStore } from "@/lib/canvas/canvas-helper-lines-store";
+import { useShallow } from "zustand/react/shallow";
 import { shouldAnimateCanvasEdges } from "@/lib/canvas/canvas-viewport-perf";
 import { getHelperLines } from "@/lib/canvas/canvas-helper-lines";
 import { edgeRoleOptions } from "@/lib/canvas/canvas-edge-roles";
@@ -1058,18 +1059,23 @@ function CanvasFlowSurfaceInner({
  * so the highlight never re-renders the surface.
  */
 function CanvasAgentHighlight({ nodeId }: { nodeId: string }) {
-  const anchor = useCanvasStore((state) => {
-    const { node, parent } = getNodeWithParent(state.nodes, nodeId);
-    if (!node) {
-      return null;
-    }
-    return {
-      x: node.position.x + (parent?.position.x ?? 0),
-      y: node.position.y + (parent?.position.y ?? 0),
-      width: node.width ?? 240,
-      height: node.height ?? 240,
-    };
-  });
+  // `useShallow` caches the derived box by its four numbers; without it the
+  // selector returns a new object on every store read and React reports
+  // "The result of getSnapshot should be cached to avoid an infinite loop".
+  const anchor = useCanvasStore(
+    useShallow((state) => {
+      const { node, parent } = getNodeWithParent(state.nodes, nodeId);
+      if (!node) {
+        return null;
+      }
+      return {
+        x: node.position.x + (parent?.position.x ?? 0),
+        y: node.position.y + (parent?.position.y ?? 0),
+        width: node.width ?? 240,
+        height: node.height ?? 240,
+      };
+    }),
+  );
   if (!anchor) {
     return null;
   }

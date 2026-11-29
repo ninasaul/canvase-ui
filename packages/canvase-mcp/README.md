@@ -22,6 +22,8 @@ Optional for generation runs and thumbnails:
 | `CANVASE_BASE_URL` | yes | App origin, no trailing slash (e.g. `http://localhost:3917`) |
 | `CANVASE_TOKEN` | yes | Agent token (`cvs_...`) shown once when issued |
 | `CANVASE_CANVAS_ID` | yes | Target canvas id (token is also bound to this canvas) |
+| `CANVASE_MCP_TIMEOUT_MS` | no | Per-tool HTTP timeout in ms (default `60000`, capped at `600000`) |
+| `CANVASE_MCP_ALLOW_UNCONFIRMED_RUN` | no | Set `1` to skip the paid-run confirmation prompt in clients without MCP elicitation support |
 
 ## Install / run
 
@@ -30,6 +32,16 @@ monorepo (`pnpm --filter @canvase/mcp start`).
 
 ### Version history
 
+- `0.1.4` — adds `canvas_preflight`, a read-only pre-run check that lists the
+  exact targets, overwrite warnings, missing generation config and active-run
+  blockers before any credits are spent.
+- `0.1.3` — `canvas_run` asks the MCP client for an explicit confirmation through
+  MCP elicitation before spending credits. Clients without elicitation support
+  fail closed; `CANVASE_MCP_ALLOW_UNCONFIRMED_RUN=1` is the documented opt-out.
+- `0.1.2` — tools registered with titles and MCP behaviour hints
+  (read-only / destructive / open-world), server instructions for hosts,
+  per-call HTTP timeouts (`CANVASE_MCP_TIMEOUT_MS`), clearer startup and
+  gateway errors, and a node:test protocol suite.
 - `0.1.1` — `canvas_add_node` / `canvas_update_node` accept `parentId`, so
   clients can place nodes inside a group or detach them (the HTTP API already
   supported it).
@@ -45,6 +57,16 @@ Or via package bin after `pnpm install` at the root:
 ```bash
 pnpm --filter @canvase/mcp start
 ```
+
+## Tests
+
+```bash
+pnpm --filter @canvase/mcp test
+```
+
+The suite starts a mock tool gateway, drives the stdio server over JSON-RPC
+(initialize, tools/list, tools/call) and covers annotation metadata, gateway
+error mapping, timeouts and missing-env startup.
 
 ## Codex / MCP host config
 
@@ -69,6 +91,16 @@ From the Canvase **Connect Agent** dialog, copy the generated `mcpServers` snipp
 Run the MCP host with **cwd = canvase-ui monorepo root** so the `args` path works. Absolute paths also work if you prefer.
 
 Token is shown only once at issue time; revoke unused tokens in the same dialog.
+
+## Paid runs need a human yes
+
+`canvas_run` is the only tool that can spend credits and overwrite media, so
+the MCP server asks the host to confirm it first (MCP `elicitation/create`
+with a boolean `confirm` field). A cancelled or missing confirmation returns a
+tool error and never reaches the gateway, so no credits are spent. Hosts that
+do not advertise elicitation support get a fail-closed error; use the Canvase
+canvas UI instead, or opt out explicitly with
+`CANVASE_MCP_ALLOW_UNCONFIRMED_RUN=1`.
 
 ## Scopes
 
@@ -122,6 +154,7 @@ If you pass `assetId` without `thumbnailUrl`, the gateway fills `thumbnailUrl` w
 | Tool | Notes |
 | --- | --- |
 | `canvas_generation_options` | Allowed sizes / aspect ratios / quality (image), ratios / resolutions / duration (video), plus current values |
+| `canvas_preflight` | Exact run targets (type/model/size), overwrite warnings, missing generation config, active-run blocker; call before `canvas_run` |
 
 Pass params through `canvas_update_node`'s `data.params`; keys are **merged**, so partial updates keep the rest.
 

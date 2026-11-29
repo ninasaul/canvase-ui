@@ -18,6 +18,8 @@ export type ApprovalDetails = {
   nodes?: number;
   overwrite?: number;
   mode?: string;
+  /** Canvas version the preview was built from; a later edit invalidates it. */
+  canvasVersion?: number;
   /** What exactly will be generated, so the user can confirm knowingly. */
   items?: ApprovalItem[];
   /** Total targets when the list is capped. */
@@ -26,7 +28,13 @@ export type ApprovalDetails = {
 
 export type ApprovalCheck =
   | { required: false }
-  | { required: true; summary: string; details: ApprovalDetails };
+  | {
+      required: true;
+      summary: string;
+      details: ApprovalDetails;
+      /** False for spend tools: the yes only covers this exact run. */
+      allowSession?: boolean;
+    };
 
 export type PendingApproval = {
   id: string;
@@ -103,11 +111,11 @@ export async function evaluateToolApproval(input: {
   args: Record<string, unknown>;
 }): Promise<ApprovalCheck> {
   if (input.tool === "canvas_run") {
-    if (await hasSessionGrant(input, "canvas_run")) {
-      return { required: false };
-    }
+    // Deliberately no session grant: every paid run needs its own "yes" on the
+    // exact plan shown in the confirmation card.
     return {
       required: true,
+      allowSession: false,
       ...(await summarizeRun(input.ownerId, input.canvasId, input.args)),
     };
   }
@@ -208,7 +216,14 @@ async function summarizeRun(
 
   return {
     summary: parts.join("，"),
-    details: { nodes: targets.length, overwrite, mode, items, total: targets.length },
+    details: {
+      nodes: targets.length,
+      overwrite,
+      mode,
+      items,
+      total: targets.length,
+      canvasVersion: row.version,
+    },
   };
 }
 
@@ -220,6 +235,26 @@ function normalizeRunMode(value: unknown): CanvasRunMode {
     value === "retry-failed"
     ? value
     : "selected";
+}
+
+/**
+ * The confirmation card describes a specific graph version. If the canvas was
+ * edited after the user said yes, the approved plan no longer matches what will
+ * run, so the gate refuses and asks the model to re-read before retrying.
+ */
+export async function isRunApprovalStale(input: {
+  ownerId: string;
+  canvasId: string;
+  expectedVersion?: number;
+}): Promise<boolean> {
+  if (typeof input.expectedVersion !== "number") {
+    return false;
+  }
+  const row = await prisma.canvas.findFirst({
+    where: { id: input.canvasId, ownerId: input.ownerId },
+    select: { version: true },
+  });
+  return !row || row.version !== input.expectedVersion;
 }
 
 function grantKey(input: { canvasId: string; sessionId?: string }): string {

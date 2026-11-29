@@ -34,8 +34,8 @@ export type CanvasMediaReference = {
 };
 
 /**
- * One past result. Deliberately compact: the graph has a 512 KB write budget,
- * so a history entry stores only what is needed to restore the node.
+ * One past result. Deliberately compact so a node's payload stays lean; a
+ * history entry stores only what is needed to restore the node.
  */
 export type CanvasNodeHistoryEntry = {
   url: string;
@@ -167,27 +167,6 @@ export function normalizeNodeDataForPersistence(
     next.status = "interrupted";
   }
   return next;
-}
-
-export const CANVAS_GRAPH_LIMITS = {
-  maxNodes: 200,
-  maxEdges: 400,
-  maxBytes: 512 * 1024,
-} as const;
-
-/** Write-path guard: reject graphs above the byte budget before persisting. */
-export function assertCanvasGraphSize(graph: unknown): void {
-  let bytes = 0;
-  try {
-    bytes = Buffer.byteLength(JSON.stringify(graph ?? null), "utf8");
-  } catch {
-    throw new CanvasGraphValidationError(["画布数据无法序列化"]);
-  }
-  if (bytes > CANVAS_GRAPH_LIMITS.maxBytes) {
-    throw new CanvasGraphValidationError([
-      `画布数据不能超过 ${Math.floor(CANVAS_GRAPH_LIMITS.maxBytes / 1024)} KB`,
-    ]);
-  }
 }
 
 export class CanvasGraphValidationError extends Error {
@@ -378,13 +357,6 @@ export function validateCanvasGraph(value: unknown): string[] {
   if (!Array.isArray(value.edges)) {
     return ["edges 必须是数组"];
   }
-  if (value.nodes.length > CANVAS_GRAPH_LIMITS.maxNodes) {
-    return [`节点不能超过 ${CANVAS_GRAPH_LIMITS.maxNodes} 个`];
-  }
-  if (value.edges.length > CANVAS_GRAPH_LIMITS.maxEdges) {
-    return [`连线不能超过 ${CANVAS_GRAPH_LIMITS.maxEdges} 条`];
-  }
-
   const errors: string[] = [];
   const nodeIds = new Set<string>();
   const nodes: CanvasGraphNode[] = [];

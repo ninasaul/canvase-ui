@@ -1,6 +1,6 @@
 {
   "name": "@canvase/mcp",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "bin": {
@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node ./src/cli.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/server.test.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
@@ -17,5 +18,8 @@
   "devDependencies": {
     "@types/node": "^20.19.0",
     "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

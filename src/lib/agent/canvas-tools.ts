@@ -28,6 +28,10 @@ import {
   startCanvasAgentRun,
 } from "@/lib/agent/canvas-agent-run-service";
 import { writeCommandLog } from "@/lib/agent/canvas-command-log";
+import { preflightCanvasRun } from "@/lib/canvas/canvas-run-preflight";
+import { resolveUserGenerationConnection } from "@/lib/generation/generation-config-server";
+import { prisma } from "@/lib/prisma";
+import { messages } from "@/messages";
 import {
   SKILL_TOOL_NAMES,
   executeSkillTool,
@@ -73,6 +77,7 @@ export const CANVAS_TOOL_NAMES = [
   "canvas_group_nodes",
   "canvas_ungroup",
   "canvas_generation_options",
+  "canvas_preflight",
 ] as const;
 
 export type CanvasToolName = (typeof CANVAS_TOOL_NAMES)[number];
@@ -109,6 +114,7 @@ const TOOL_SCOPES: Record<AgentToolName, AgentScope> = {
   canvas_group_nodes: "canvas:edit",
   canvas_ungroup: "canvas:edit",
   canvas_generation_options: "canvas:read",
+  canvas_preflight: "canvas:read",
   // Skills are read-only instructions; any canvas reader may load them.
   skills_list: "canvas:read",
   skills_read: "canvas:read",
@@ -198,6 +204,26 @@ export const canvasToolSchemas: Record<
         height: { type: "number" },
       },
       required: ["expectedVersion", "nodeId"],
+      additionalProperties: false,
+    },
+  },
+  canvas_preflight: {
+    description:
+      "Check a run before spending credits: the exact target nodes (type, model, size), overwrite warnings, missing generation config, and whether a run is already active. Call this before canvas_run and show the result to the creator.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        mode: {
+          type: "string",
+          enum: ["all", "selected", "node", "from", "retry-failed"],
+        },
+        nodeIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Required for selected/from/node modes.",
+        },
+      },
+      required: ["mode"],
       additionalProperties: false,
     },
   },
@@ -491,6 +517,11 @@ const ungroupSchema = z.object({
 
 const generationOptionsSchema = z.object({
   nodeId: z.string().trim().min(1),
+});
+
+const preflightSchema = z.object({
+  mode: z.enum(["all", "selected", "node", "from", "retry-failed"]),
+  nodeIds: z.array(z.string().trim().min(1)).optional(),
 });
 
 const runCancelSchema = z.object({
@@ -857,6 +888,87 @@ export async function executeCanvasTool(input: {
           tool: input.tool,
           args: parsed.data,
           result: { model: (data as { model?: string }).model ?? null },
+          versionBefore: canvas.version,
+          versionAfter: canvas.version,
+        });
+        return data;
+      }
+      case "canvas_preflight": {
+        const parsed = preflightSchema.safeParse(input.args ?? {});
+        if (!parsed.success) {
+          throw new CanvasUpdateError("Invalid request body", 400);
+        }
+        const canvas = await getOwnedActiveCanvas(canvasId, ownerId);
+        if (!canvas) {
+          throw new CanvasUpdateError("Canvas not found", 404);
+        }
+        const graph = readCanvasGraph(canvas);
+        const report = preflightCanvasRun({
+          graph,
+          mode: parsed.data.mode,
+          nodeIds: parsed.data.nodeIds,
+        });
+        const blockers = [...report.blockers];
+        const activeRun = await prisma.canvasAgentRun.findFirst({
+          where: {
+            canvasId,
+            ownerId,
+            status: { in: ["queued", "running"] },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, status: true, mode: true },
+        });
+        if (activeRun) {
+          blockers.push({
+            code: "run-already-running",
+            message: messages.canvas.runAlreadyRunning,
+          });
+        }
+
+        // One connection lookup per vendor/model pair, not per node.
+        const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+        const connections = new Map<string, boolean>();
+        for (const target of report.targets) {
+          const node = byId.get(target.id);
+          const key = `${node?.data.vendor ?? ""}|${node?.data.model ?? ""}`;
+          let ready = connections.get(key);
+          if (ready === undefined) {
+            const connection = await resolveUserGenerationConnection(ownerId, {
+              vendorId: node?.data.vendor,
+              modelId: node?.data.model,
+            });
+            ready = Boolean(connection.baseUrl || connection.apiKey);
+            connections.set(key, ready);
+          }
+          if (!ready) {
+            blockers.push({
+              code: "generation-missing",
+              nodeId: target.id,
+              message: messages.canvas.generationMissing,
+            });
+          }
+        }
+
+        const data = {
+          mode: report.mode,
+          canvasVersion: canvas.version,
+          canRun: blockers.length === 0,
+          targets: report.targets,
+          blockers,
+          warnings: report.warnings,
+          activeRun: activeRun ?? null,
+        };
+        await logToolCall({
+          canvasId,
+          actorType,
+          actorId,
+          tool: input.tool,
+          args: parsed.data,
+          result: {
+            canRun: data.canRun,
+            targets: report.targets.length,
+            blockers: blockers.length,
+          },
           versionBefore: canvas.version,
           versionAfter: canvas.version,
         });

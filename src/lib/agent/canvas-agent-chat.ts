@@ -13,6 +13,7 @@ import {
 import {
   evaluateToolApproval,
   grantSessionTool,
+  isRunApprovalStale,
   requestApproval,
 } from "@/lib/agent/canvas-approvals";
 import {
@@ -86,6 +87,7 @@ export type CanvasAgentChatSseEvent =
       tool: string;
       summary: string;
       details?: Record<string, unknown>;
+      allowSession?: boolean;
     }
   | { type: "approval_resolved"; id: string; decision: string }
   /** A mid-turn instruction was folded into the conversation. */
@@ -452,6 +454,7 @@ async function gateToolApproval(input: {
     tool: input.tool,
     summary: check.summary,
     details: check.details,
+    allowSession: check.allowSession ?? true,
   });
 
   const answer = await decision;
@@ -463,7 +466,17 @@ async function gateToolApproval(input: {
     deniedToolCalls.set(denyKey, Date.now());
     return "用户拒绝了这次操作。请说明原因，或提出一个更小的替代方案（例如只运行选中的那个节点）。";
   }
-  if (answer === "allow_session") {
+  if (
+    input.tool === "canvas_run" &&
+    (await isRunApprovalStale({
+      ownerId: input.ownerId,
+      canvasId: input.canvasId,
+      expectedVersion: check.details.canvasVersion,
+    }))
+  ) {
+    return "用户确认后画布又被修改了。请重新读取画布，向用户展示新的运行范围后再请求一次运行；这次不会消耗额度。";
+  }
+  if (answer === "allow_session" && check.allowSession !== false) {
     await grantSessionTool({
       canvasId: input.canvasId,
       sessionId: input.sessionId,

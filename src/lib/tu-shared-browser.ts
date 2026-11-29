@@ -1,7 +1,6 @@
 /** Compatibility shim for `@tu/shared/browser` imports from the tu_api canvas port. */
 
 export {
-  CANVAS_GRAPH_LIMITS,
   CANVAS_GRAPH_SCHEMA_VERSION,
   CanvasGraphValidationError,
   canvasEdgeRoles,

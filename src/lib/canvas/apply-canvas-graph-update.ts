@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
 import {
-  assertCanvasGraphSize,
   isCanvasGraph,
   parseCanvasGraph,
   type CanvasGraph,
@@ -60,19 +59,13 @@ export async function applyCanvasGraphUpdate(input: {
   if (input.expectedVersion !== canvas.version) {
     throw new CanvasUpdateError("Version conflict", 409);
   }
-  if (!isCanvasGraph(input.graph)) {
+  // Parse to validate and normalize / strip invalid optional fields.
+  let graph: CanvasGraph;
+  try {
+    graph = parseCanvasGraph(input.graph);
+  } catch {
     throw new CanvasUpdateError("Invalid canvas graph", 400);
   }
-  try {
-    assertCanvasGraphSize(input.graph);
-  } catch (error) {
-    throw new CanvasUpdateError(
-      error instanceof Error ? error.message : "Canvas graph is too large",
-      413,
-    );
-  }
-  // Re-parse to normalize / strip invalid optional fields.
-  const graph = parseCanvasGraph(input.graph);
   // Compare-and-swap: selecting the row and incrementing it in two statements
   // lets two concurrent writers both pass the version check (observed with
   // agent run snapshots). Guard the increment itself instead.

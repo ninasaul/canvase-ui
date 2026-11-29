@@ -270,7 +270,7 @@ function CanvasEditorInner({
   const highlightAgentNode = useCallback(
     (nodeId: string) => {
       const store = useCanvasStore.getState();
-      const node = store.nodes.find((item) => item.id === nodeId);
+      const node = getNodeById(store.nodes, nodeId);
       if (!node) {
         return;
       }
@@ -283,7 +283,7 @@ function CanvasEditorInner({
         highlightTimerRef.current = null;
       }, 2600);
       const parent = node.parentId
-        ? store.nodes.find((item) => item.id === node.parentId)
+        ? getNodeById(store.nodes, node.parentId)
         : undefined;
       const x = node.position.x + (parent?.position.x ?? 0);
       const y = node.position.y + (parent?.position.y ?? 0);

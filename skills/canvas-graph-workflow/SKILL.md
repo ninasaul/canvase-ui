@@ -50,6 +50,8 @@ the editor rejects those connections and the tool returns an error.
 
 ## 4. Running
 
+- Before spending credits, call `canvas_preflight` with the same `mode` / `nodeIds` and show
+  the user the exact targets, overwrite warnings and blockers; only then call `canvas_run`.
 - `canvas_run` with `mode`:
   - `all` — every executable node
   - `selected` — the given nodes plus their ancestors
@@ -70,3 +72,7 @@ the editor rejects those connections and the tool returns an error.
 
 Tell the user what changed in plain language: how many nodes added, which pipeline was wired,
 whether a run was started. Mention the version if they are collaborating with another client.
+
+## Example
+
+`references/example-storyboard.md` walks through a text → image → video chain end to end.

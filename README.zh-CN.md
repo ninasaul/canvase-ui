@@ -153,12 +153,13 @@ Agent 可通过作用域令牌编辑并运行单个画布。
 | 运行 | 服务端 DAG：`canvas_run` / 状态 / 取消；编辑器轮询活动运行以显示节点覆盖层 |
 | 分组 | `canvas_group_nodes` / `canvas_ungroup`；节点摘要包含 `parentId` 与分组 `childIds` |
 | 参数 | `canvas_generation_options` 列出模型允许的取值；`canvas_update_node` 合并 `data.params` |
+| 预检 | `canvas_preflight` 在花钱前列出准确运行目标、覆盖警告、缺失的生成配置与已有运行阻塞 |
 
 Agent 对话轮次会在服务端持久化（`canvas_chat_message`，追加写入，每个画布保留最近 400 条），因此历史可跨刷新与设备保留。消息带 `sessionId`：**新对话**开启全新模型上下文，而更早的会话仍以分隔线形式显示在同一时间线中。编辑器保留本地缓存用于即时渲染；服务端历史可用时以服务端为准。`GET/DELETE /api/canvases/[id]/chat` 用于读取或清空。
 
 ### Agent 审批
 
-读取与普通编辑工具自动执行（可撤销）。会花钱或批量删除的工具不行：`canvas_run` 与超过 5 个 id 的 `canvas_delete_nodes` 会阻塞该轮，并通过对话流发出 `approval_request`。浏览器通过 `POST /api/agent/approvals/[id]` 回复 `allow_once`、`allow_session`（该会话 30 分钟授权）或 `deny`；拒绝会作为工具结果回给模型，使其可以提出更小的步骤。待审批请求与会话授权通过 Redis 共享（`canvase:approval:<id>` + `canvase:approval:decision` 发布订阅频道），因此任意实例都能处理运行在其他实例上的轮次。没有 `REDIS_URL` 时两者都退化为进程内状态，仅适用于单实例。
+读取与普通编辑工具自动执行（可撤销）。会花钱或批量删除的工具不行：`canvas_run` 与超过 5 个 id 的 `canvas_delete_nodes` 会阻塞该轮，并通过对话流发出 `approval_request`。浏览器通过 `POST /api/agent/approvals/[id]` 回复 `allow_once`、`allow_session`（该会话 30 分钟授权；仅批量删除可用，付费运行永不可用）或 `deny`；拒绝会作为工具结果回给模型，使其可以提出更小的步骤。每次 `canvas_run` 都是单次确认：只对确认卡上展示的这批计划生效，目标或参数变化后必须重新确认。MCP 客户端通过 `elicitation/create` 获得同样的闸门（见 `packages/canvase-mcp`）。待审批请求与会话授权通过 Redis 共享（`canvase:approval:<id>` + `canvase:approval:decision` 发布订阅频道），因此任意实例都能处理运行在其他实例上的轮次。没有 `REDIS_URL` 时两者都退化为进程内状态，仅适用于单实例。
 
 ### 记忆压缩
 
@@ -166,7 +167,7 @@ Agent 对话轮次会在服务端持久化（`canvas_chat_message`，追加写�
 
 ### 大画布
 
-大图仍保持可交互（已在 164 节点 / 203 条边的画布上验证）：
+大图仍保持可交互（已在 164 节点 / 203 条边的画布上验证）。画布不限制节点数、连线数或序列化数据大小：
 
 - 边的流动动画上限为 80 条 —— 每条动画边每帧都会重绘
 - 细节分级：缩放低于 35% 时节点媒体不再挂载，文本以静态预览呈现；边角色标签仅在 50% 以上缩放时挂载。两者都在手势结束后切换，而不是逐帧
@@ -218,7 +219,7 @@ tags: canvas, graph
 | 作用域 | 只读；任何拥有 `canvas:read` 的调用方都可使用 |
 | 位置 | 默认 `./skills`，可用 `CANVASE_SKILLS_DIR` 覆盖 |
 
-目录名必须匹配 `^[a-z0-9][a-z0-9._-]*$`。读取被限制在技能目录内（不允许 `..`、不允许绝对路径、仅文本文件、单文件 256 KB）。调用会记录在 `canvas_command_log`。内置 4 个技能（`canvas-graph-workflow`、`storyboard-from-script`、`character-sheet`、`image-to-video`）；可在 **设置 → 内置技能** 中浏览，或在输入框输入 `/` 选择并直接执行。放入一个含 `SKILL.md` 的文件夹即可，无需重启（5 秒缓存）。
+目录名必须匹配 `^[a-z0-9][a-z0-9._-]*$`。读取被限制在技能目录内（不允许 `..`、不允许绝对路径、仅文本文件、单文件 256 KB）。调用会记录在 `canvas_command_log`。内置 10 个技能（`canvas-graph-workflow`、`storyboard-from-script`、`character-sheet`、`location-sheet`、`prop-and-state`、`look-development`、`image-to-video`、`novel-to-script`、`episode-pipeline`、`canvas-consistency-review`）；可在 **设置 → 内置技能** 中浏览，或在输入框输入 `/` 选择并直接执行。放入一个含 `SKILL.md` 的文件夹即可，无需重启（5 秒缓存）。
 
 ## 脚本
 
@@ -228,10 +229,13 @@ tags: canvas, graph
 | `pnpm dev:app` / `pnpm dev:worker` | 只启动开发栈的一侧 |
 | `pnpm build` / `pnpm start` | 生产构建与服务 |
 | `pnpm lint` | ESLint |
+| `pnpm eval:skills-routing` | 技能路由评测（固定用例；`-- --dry-run` 只校验夹具） |
+| `pnpm test` | Node 测试（画布 + MCP 协议） |
 | `pnpm db:migrate` | 创建 / 应用 Prisma 迁移 |
 | `pnpm db:studio` | Prisma Studio |
 | `pnpm worker` / `pnpm worker:dev` | 素材缩略图 worker（需要 Redis） |
 | `pnpm --filter @canvase/mcp start` | stdio MCP 服务（需 `CANVASE_*` 环境变量，见该包 README） |
+| `pnpm --filter @canvase/mcp test` | MCP 协议测试（使用 mock 工具网关） |
 
 ## 这个仓库是什么
 

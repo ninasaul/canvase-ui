@@ -72,6 +72,7 @@ export const zhCanvasPlaygroundMessages = {
     agentChatApprovalTitle: "需要你确认",
     agentChatApprovalOnce: "允许一次",
     agentChatApprovalSession: "本会话都允许",
+    agentChatApprovalSingleUse: "本次确认只对上面这批运行生效；数量、参数或画布改动后需重新确认。",
     agentChatApprovalDeny: "拒绝",
     agentChatApprovalAllowedOnce: "已允许（一次）",
     agentChatApprovalAllowedSession: "本会话已允许",
